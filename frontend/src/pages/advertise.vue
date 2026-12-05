@@ -4,7 +4,7 @@
       <p class="text-xs font-bold uppercase tracking-wider text-muted-foreground">Advertise</p>
       <h1 class="mt-2 text-3xl font-extrabold tracking-tight">Reach home shoppers</h1>
       <p class="mt-3 text-sm text-muted-foreground">
-        List inventory and grow your dealership presence on MH Marketplace. Full advertising
+        List inventory and grow your dealership presence on Fordable. Full advertising
         products are coming soon — get started by creating a dealer account today.
       </p>
       <div class="mt-8 flex flex-wrap items-center justify-center gap-3">

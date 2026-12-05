@@ -3,7 +3,7 @@
     <div class="mb-8">
       <h1 class="text-2xl font-extrabold tracking-tight md:text-3xl">Find a Dealer</h1>
       <p class="mt-1 text-sm text-muted-foreground">
-        Browse approved mobile home dealers on MH Marketplace.
+        Browse approved mobile home dealers on Fordable.
       </p>
     </div>
 

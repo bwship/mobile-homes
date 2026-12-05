@@ -1,4 +1,4 @@
-# MH Marketplace
+# Fordable
 
 A self-contained mobile & manufactured home listings platform forked from the Fearless Naturals stack (Vue 3 + Convex). Browse homes on a map, view listing details, and let approved sellers publish inventory.
 

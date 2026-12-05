@@ -32,7 +32,6 @@ export const megaNavItems: MegaItem[] = [
         links: [
           { label: 'Search homes for sale', to: '/search?type=SALE' },
           { label: 'Recently closed', to: '/closings' },
-          { label: 'Tiny houses', to: '/search?asset=TINY_HOUSE' },
           { label: 'Browse by market', to: '/#markets' },
         ],
       },

@@ -4,7 +4,7 @@
     v-bind="to ? { to } : {}"
     class="inline-flex min-w-0 items-center gap-2.5"
     :class="to && 'transition-opacity hover:opacity-90'"
-    :aria-label="to ? 'MH Marketplace home' : undefined"
+    :aria-label="to ? 'Fordable home' : undefined"
   >
     <img
       :src="markSrc"
@@ -20,7 +20,7 @@
         class="truncate font-extrabold leading-tight tracking-tight text-foreground"
         :class="wordmarkClass"
       >
-        MH Marketplace
+        Fordable
       </div>
       <div
         v-if="tagline"

@@ -127,7 +127,7 @@
 
         <p class="mt-5 text-center text-sm text-muted-foreground">
           <template v-if="mode === 'login'">
-            New to MH Marketplace?
+            New to Fordable?
             <button type="button" class="font-semibold text-primary hover:underline" @click="switchMode('signup')">
               Create a free account
             </button>

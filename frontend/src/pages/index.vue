@@ -4,7 +4,7 @@
     <section class="hero-fold">
       <div class="container flex flex-col items-center px-4 pb-10 pt-14 text-center md:pb-12 md:pt-20 lg:pt-24">
         <p class="mb-5 text-xs font-black uppercase tracking-[0.28em] text-white/70 sm:text-sm">
-          MH Marketplace
+          Fordable
         </p>
 
         <h1 class="hero-headline mb-5 max-w-4xl text-white">

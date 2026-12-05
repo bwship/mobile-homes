@@ -14,7 +14,7 @@
           class="mt-auto border-t border-border/60 py-8"
         >
           <div class="container flex flex-col items-center gap-2 text-center text-sm text-muted-foreground">
-            <span class="font-semibold text-foreground">MH Marketplace</span>
+            <span class="font-semibold text-foreground">Fordable</span>
             <span>Find manufactured & mobile homes for sale or rent nationwide.</span>
           </div>
         </footer>

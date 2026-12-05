@@ -26,7 +26,7 @@ export const sendPasswordResetEmail = internalAction({
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        from: "MH Marketplace <noreply@example.com>",
+        from: "Fordable <noreply@example.com>",
         to: args.email,
         subject: "Reset your password",
         html: `<p>${greeting}</p><p><a href="${resetUrl}">Reset your password</a></p><p>This link expires in 1 hour.</p>`,
@@ -63,7 +63,7 @@ export const sendListingInquiryEmail = internalAction({
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        from: "MH Marketplace <noreply@example.com>",
+        from: "Fordable <noreply@example.com>",
         to: args.sellerEmail,
         reply_to: args.fromEmail,
         subject: `Inquiry: ${args.listingTitle}`,
