@@ -1,6 +1,6 @@
 <template>
-  <div class="mx-auto max-w-6xl" aria-busy="true" aria-label="Loading listing">
-    <div class="mb-4 flex items-center gap-2">
+  <div aria-busy="true" aria-label="Loading listing">
+    <div class="mb-4 hidden items-center gap-2 px-4 md:flex md:px-0">
       <div class="skeleton-block h-3 w-12" />
       <div class="skeleton-block h-3 w-2" />
       <div class="skeleton-block h-3 w-14" />
@@ -8,49 +8,39 @@
       <div class="skeleton-block h-3 w-40" />
     </div>
 
-    <div class="grid gap-8 lg:grid-cols-5">
-      <div class="space-y-4 lg:col-span-3">
-        <div class="skeleton-block aspect-[16/10] w-full rounded-2xl" />
+    <div class="grid gap-0 lg:grid-cols-5 lg:gap-8">
+      <div class="lg:col-span-3 lg:space-y-4">
+        <div class="skeleton-block listing-detail-hero w-full md:rounded-2xl" />
 
-        <div class="flex gap-2">
-          <div v-for="n in 4" :key="n" class="skeleton-block h-16 w-24 shrink-0 rounded-lg" />
+        <div class="flex gap-2 px-4 pt-3 md:px-0 lg:pt-0">
+          <div v-for="n in 4" :key="n" class="skeleton-block h-14 w-20 shrink-0 rounded-lg md:h-16 md:w-24" />
         </div>
 
-        <div class="flex flex-wrap items-start justify-between gap-4 pt-2">
-          <div class="min-w-0 flex-1 space-y-3">
-            <div class="skeleton-block h-5 w-20 rounded-full" />
-            <div class="skeleton-block h-9 w-3/4 max-w-md" />
-            <div class="skeleton-block h-4 w-56" />
+        <div class="space-y-4 px-4 pt-4 md:px-0">
+          <div class="skeleton-block h-5 w-20 rounded-full" />
+          <div class="skeleton-block h-9 w-3/4 max-w-md" />
+          <div class="skeleton-block h-4 w-56" />
+          <div class="skeleton-block h-9 w-32" />
+          <div class="grid grid-cols-4 gap-2">
+            <div v-for="n in 4" :key="n" class="skeleton-block h-16 rounded-xl" />
           </div>
-          <div class="space-y-2 text-right">
-            <div class="skeleton-block ml-auto h-9 w-32" />
-            <div class="skeleton-block ml-auto h-3 w-20" />
+          <div class="grid grid-cols-2 gap-2">
+            <div v-for="n in 4" :key="n" class="skeleton-block h-9 rounded-md" />
           </div>
+          <div class="space-y-2 pt-2">
+            <div class="skeleton-block h-4 w-full" />
+            <div class="skeleton-block h-4 w-11/12" />
+            <div class="skeleton-block h-4 w-[80%]" />
+          </div>
+          <div class="skeleton-block h-56 w-full rounded-xl" />
         </div>
-
-        <div class="flex flex-wrap gap-3">
-          <div v-for="n in 4" :key="n" class="skeleton-block h-4 w-16" />
-        </div>
-
-        <div class="flex flex-wrap gap-2">
-          <div v-for="n in 5" :key="n" class="skeleton-block h-8 w-28 rounded-md" />
-        </div>
-
-        <div class="space-y-2 pt-2">
-          <div class="skeleton-block h-4 w-full" />
-          <div class="skeleton-block h-4 w-11/12" />
-          <div class="skeleton-block h-4 w-[80%]" />
-          <div class="skeleton-block h-4 w-2/3" />
-        </div>
-
-        <div class="skeleton-block h-64 w-full rounded-xl" />
       </div>
 
-      <div class="lg:col-span-2">
-        <div class="rounded-xl border border-border bg-card p-6 space-y-4">
+      <div class="hidden lg:col-span-2 lg:block">
+        <div class="space-y-4 rounded-xl border border-border bg-card p-6">
           <div class="skeleton-block h-5 w-20" />
           <div class="skeleton-block h-4 w-40" />
-          <div class="border-t border-border pt-4 space-y-3">
+          <div class="space-y-3 border-t border-border pt-4">
             <div class="skeleton-block h-4 w-28" />
             <div class="skeleton-block h-24 w-full rounded-md" />
             <div class="skeleton-block h-10 w-full rounded-md" />

@@ -1,65 +1,129 @@
 <template>
-  <div class="container py-6 md:py-8">
+  <div class="listing-detail">
     <ListingDetailSkeleton v-if="loading" />
-    <div v-else-if="!listing" class="py-16 text-center">
+    <div v-else-if="!listing" class="px-4 py-16 text-center">
       <h1 class="mb-2 text-2xl font-semibold">Listing not found</h1>
       <router-link to="/search" class="text-primary hover:underline">Back to search</router-link>
     </div>
-    <div v-else class="mx-auto max-w-6xl">
-      <p class="mb-4 text-[11px] leading-none text-muted-foreground">
-        <router-link to="/" class="hover:text-foreground">Home</router-link>
-        <span class="mx-1.5">›</span>
-        <router-link to="/search" class="hover:text-foreground">Search</router-link>
-        <span class="mx-1.5">›</span>
-        <span class="text-foreground">{{ listing.title }}</span>
-      </p>
+    <div v-else>
+      <div class="mb-4 hidden items-center justify-between gap-3 px-4 md:flex md:px-6 lg:px-0">
+        <p class="text-[11px] leading-none text-muted-foreground">
+          <router-link to="/" class="hover:text-foreground">Home</router-link>
+          <span class="mx-1.5">›</span>
+          <router-link to="/search" class="hover:text-foreground">Search</router-link>
+          <span class="mx-1.5">›</span>
+          <span class="text-foreground">{{ listing.title }}</span>
+        </p>
+        <button
+          type="button"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          @click="goBack"
+        >
+          Back
+        </button>
+      </div>
 
-    <div class="grid gap-8 lg:grid-cols-5">
-      <div class="lg:col-span-3 space-y-4">
-        <div class="aspect-[16/10] rounded-2xl overflow-hidden bg-muted">
-          <img
-            v-if="heroImage"
-            :src="heroImage"
-            :alt="listing.title"
-            class="w-full h-full object-cover"
-          />
-          <div v-else class="w-full h-full flex items-center justify-center text-muted-foreground">No photos yet</div>
-        </div>
-        <div v-if="listing.images?.length > 1" class="flex gap-2 overflow-x-auto">
-          <button
-            v-for="(img, idx) in listing.images"
-            :key="img._id"
-            type="button"
-            class="shrink-0 w-24 h-16 rounded-lg overflow-hidden border-2"
-            :class="activeImage === idx ? 'border-primary' : 'border-transparent'"
-            @click="activeImage = idx"
+      <div class="grid gap-0 lg:grid-cols-5 lg:gap-8 lg:px-0">
+        <div class="lg:col-span-3 lg:space-y-5">
+          <div class="listing-detail-gallery">
+            <div class="listing-detail-hero relative">
+              <img
+                v-if="heroImage"
+                :src="heroImage"
+                :alt="listing.title"
+                class="h-full w-full object-cover"
+              />
+              <div v-else class="flex h-full w-full items-center justify-center text-muted-foreground">
+                No photos yet
+              </div>
+
+              <div class="absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-3 md:hidden">
+                <button
+                  type="button"
+                  class="inline-flex h-10 items-center gap-1.5 rounded-full bg-black/55 px-3 text-sm font-semibold text-white shadow-lg backdrop-blur-sm"
+                  aria-label="Back"
+                  @click="goBack"
+                >
+                  <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.25">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                  </svg>
+                  Back
+                </button>
+                <button
+                  type="button"
+                  class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-black/55 text-white shadow-lg backdrop-blur-sm"
+                  :aria-label="favorited ? 'Remove from favorites' : 'Save to favorites'"
+                  @click="toggleFavorite"
+                >
+                  <svg
+                    class="h-5 w-5"
+                    :class="favorited ? 'fill-red-500 text-red-500' : 'fill-none'"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M4.318 6.318a4.5 4.5 0 016.364 0L12 7.636l1.318-1.318a4.5 4.5 0 116.364 6.364L12 20.364l-7.682-7.682a4.5 4.5 0 010-6.364z"
+                    />
+                  </svg>
+                </button>
+              </div>
+
+              <div
+                v-if="listing.images?.length"
+                class="absolute bottom-3 right-3 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm md:hidden"
+              >
+                {{ activeImage + 1 }} / {{ listing.images.length }}
+              </div>
+            </div>
+          </div>
+
+          <div
+            v-if="listing.images?.length > 1"
+            class="flex gap-2 overflow-x-auto px-4 pb-1 pt-3 scrollbar-hide md:px-0 lg:pt-0"
           >
-            <img :src="img.url" alt="" class="w-full h-full object-cover" />
-          </button>
-        </div>
+            <button
+              v-for="(img, idx) in listing.images"
+              :key="img._id"
+              type="button"
+              class="h-14 w-20 shrink-0 overflow-hidden rounded-lg border-2 md:h-16 md:w-24"
+              :class="activeImage === idx ? 'border-primary' : 'border-transparent'"
+              @click="activeImage = idx"
+            >
+              <img :src="img.url" alt="" class="h-full w-full object-cover" />
+            </button>
+          </div>
 
-        <div>
-          <div class="flex flex-wrap items-start justify-between gap-4 mb-4">
-            <div>
+          <div class="space-y-5 px-4 pb-2 pt-4 md:px-0">
+            <div class="flex flex-wrap items-center gap-2">
               <span
                 v-if="listing.previewOnly || listing.status === 'PENDING'"
-                class="mb-2 mr-2 inline-block rounded-full bg-amber-500/15 px-2 py-1 text-xs font-semibold text-amber-700 dark:text-amber-400"
+                class="inline-flex rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:text-amber-400"
               >
                 Pending preview
               </span>
               <span
-                class="text-xs font-semibold px-2 py-1 rounded-full mb-2 inline-block"
+                class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold"
                 :class="listing.listingType === 'RENT' ? 'bg-blue-600 text-white' : 'bg-primary text-white'"
               >
                 {{ listing.listingType === 'RENT' ? 'For Rent' : 'For Sale' }}
               </span>
-              <div class="flex flex-wrap items-center gap-2">
-                <h1 class="text-3xl font-bold">{{ listing.title }}</h1>
+            </div>
+
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0 flex-1">
+                <h1 class="text-[1.65rem] font-extrabold leading-tight tracking-tight md:text-3xl">
+                  {{ listing.title }}
+                </h1>
+                <p class="mt-1.5 text-sm text-muted-foreground md:text-base">{{ fullAddress(listing) }}</p>
+              </div>
+              <div class="hidden shrink-0 items-center gap-1 md:flex">
                 <button
                   type="button"
-                  class="inline-flex h-9 w-9 items-center justify-center rounded-full transition-colors hover:bg-muted"
+                  class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border transition-colors hover:bg-muted"
                   :aria-label="favorited ? 'Remove from favorites' : 'Save to favorites'"
-                  :title="favorited ? 'Remove from favorites' : 'Save to favorites'"
                   @click="toggleFavorite"
                 >
                   <svg
@@ -79,9 +143,8 @@
                 <button
                   v-if="canManage"
                   type="button"
-                  class="inline-flex h-9 w-9 items-center justify-center rounded-full text-primary transition-colors hover:bg-primary/10"
+                  class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border text-primary transition-colors hover:bg-primary/10"
                   aria-label="Edit listing"
-                  title="Edit listing"
                   @click="editOpen = true"
                 >
                   <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -93,52 +156,139 @@
                   </svg>
                 </button>
               </div>
-              <p class="text-muted-foreground mt-1">{{ fullAddress(listing) }}</p>
             </div>
-            <div class="text-right">
-              <div class="text-3xl font-bold text-primary">{{ formatListingPrice(listing.priceCents, listing.listingType) }}</div>
-              <p v-if="lotRent" class="text-sm text-muted-foreground">{{ lotRent }}</p>
-            </div>
-          </div>
 
-          <div class="mb-6 flex flex-wrap gap-4 text-sm">
-            <span v-if="listing.beds != null"><strong>{{ listing.beds }}</strong> beds</span>
-            <span v-if="listing.baths != null"><strong>{{ listing.baths }}</strong> baths</span>
-            <span v-if="listing.sqft != null"><strong>{{ listing.sqft.toLocaleString() }}</strong> sq ft</span>
-            <span v-if="listing.yearBuilt"><strong>{{ listing.yearBuilt }}</strong> built</span>
-            <span v-if="listing.manufacturer">{{ listing.manufacturer }} {{ listing.model }}</span>
-          </div>
-
-          <div class="mb-6 flex flex-wrap gap-2">
-            <Button
-              v-for="action in detailActions"
-              :key="action"
-              variant="outline"
-              size="sm"
-              @click="onDetailAction(action)"
-            >
-              {{ action }}
-            </Button>
-          </div>
-
-          <p v-if="listing.communityName" class="mb-4 text-sm text-muted-foreground">Community: {{ listing.communityName }}</p>
-
-          <div class="prose prose-sm dark:prose-invert max-w-none">
-            <p class="whitespace-pre-wrap">{{ listing.description || 'Contact the dealer for more details about this home.' }}</p>
-          </div>
-        </div>
-
-        <div class="h-64 rounded-xl overflow-hidden">
-          <ListingMap :listings="[listing]" :center="{ lat: listing.lat, lng: listing.lng }" :zoom="14" />
-        </div>
-      </div>
-
-      <div class="lg:col-span-2 space-y-4">
-        <Card>
-          <CardContent class="p-6 space-y-4">
-            <div class="flex items-start justify-between gap-3">
+            <div class="flex items-end justify-between gap-3 border-b border-border/70 pb-5">
               <div>
-                <h2 class="font-semibold text-lg">Dealer</h2>
+                <div class="text-3xl font-extrabold tracking-tight text-primary">
+                  {{ formatListingPrice(listing.priceCents, listing.listingType) }}
+                </div>
+                <p v-if="lotRent" class="mt-1 text-sm text-muted-foreground">{{ lotRent }}</p>
+              </div>
+              <button
+                v-if="canManage"
+                type="button"
+                class="inline-flex h-10 items-center gap-1.5 rounded-full border border-border px-3 text-sm font-semibold text-primary md:hidden"
+                @click="editOpen = true"
+              >
+                Edit
+              </button>
+            </div>
+
+            <div class="listing-detail-specs">
+              <div v-if="listing.beds != null" class="listing-detail-spec">
+                <p class="text-lg font-extrabold leading-none">{{ listing.beds }}</p>
+                <p class="mt-1 text-xs text-muted-foreground">Beds</p>
+              </div>
+              <div v-if="listing.baths != null" class="listing-detail-spec">
+                <p class="text-lg font-extrabold leading-none">{{ listing.baths }}</p>
+                <p class="mt-1 text-xs text-muted-foreground">Baths</p>
+              </div>
+              <div v-if="listing.sqft != null" class="listing-detail-spec">
+                <p class="text-lg font-extrabold leading-none">{{ listing.sqft.toLocaleString() }}</p>
+                <p class="mt-1 text-xs text-muted-foreground">Sq ft</p>
+              </div>
+              <div v-if="listing.yearBuilt" class="listing-detail-spec">
+                <p class="text-lg font-extrabold leading-none">{{ listing.yearBuilt }}</p>
+                <p class="mt-1 text-xs text-muted-foreground">Built</p>
+              </div>
+            </div>
+
+            <p
+              v-if="listing.manufacturer"
+              class="rounded-xl border border-border bg-card px-4 py-3 text-sm font-semibold"
+            >
+              {{ listing.manufacturer }}
+              <span v-if="listing.model" class="font-normal text-muted-foreground"> · {{ listing.model }}</span>
+            </p>
+
+            <div class="grid grid-cols-2 gap-2 md:flex md:flex-wrap">
+              <Button
+                v-for="action in detailActions"
+                :key="action"
+                variant="outline"
+                size="sm"
+                class="justify-center md:shrink-0"
+                @click="onDetailAction(action)"
+              >
+                {{ action }}
+              </Button>
+            </div>
+
+            <Card class="lg:hidden">
+              <CardContent class="space-y-3 p-4">
+                <div>
+                  <h2 class="text-base font-semibold">Dealer</h2>
+                  <router-link
+                    v-if="listing.organizationId"
+                    :to="`/dealers/${listing.organizationId}`"
+                    class="text-sm text-primary hover:underline"
+                  >
+                    {{ listing.organizationName }}
+                  </router-link>
+                </div>
+                <Button class="w-full" @click="scrollToMessage">Message dealer</Button>
+              </CardContent>
+            </Card>
+
+            <div class="space-y-3">
+              <p v-if="listing.communityName" class="text-sm text-muted-foreground">
+                Community: {{ listing.communityName }}
+              </p>
+              <div class="prose prose-sm max-w-none dark:prose-invert">
+                <p class="whitespace-pre-wrap leading-relaxed">
+                  {{ listing.description || 'Contact the dealer for more details about this home.' }}
+                </p>
+              </div>
+            </div>
+
+            <div class="h-56 overflow-hidden rounded-xl md:h-64">
+              <ListingMap :listings="[listing]" :center="{ lat: listing.lat, lng: listing.lng }" :zoom="14" />
+            </div>
+
+            <div id="listing-message" class="scroll-mt-24 pb-4 lg:hidden">
+              <Card>
+                <CardContent class="space-y-4 p-5">
+                  <div>
+                    <h2 class="text-lg font-semibold">Message dealer</h2>
+                    <p class="mt-1 text-sm text-muted-foreground">{{ listing.organizationName }}</p>
+                  </div>
+
+                  <form
+                    v-if="userStore.user"
+                    class="space-y-3"
+                    @submit.prevent="submitMessage"
+                  >
+                    <textarea
+                      v-model="messageBody"
+                      rows="4"
+                      required
+                      class="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                      placeholder="I'm interested in scheduling a tour…"
+                    />
+                    <p v-if="inquiryError" class="text-sm text-destructive">{{ inquiryError }}</p>
+                    <p v-if="inquirySent" class="text-sm text-green-600">Message sent — check Messages in the top bar.</p>
+                    <Button type="submit" class="w-full" :loading="inquiryLoading" loading-text="Sending…">
+                      Send message
+                    </Button>
+                  </form>
+                  <div v-else class="space-y-3">
+                    <p class="text-sm text-muted-foreground">Log in to message this dealer in-app.</p>
+                    <router-link to="/login">
+                      <Button class="w-full" variant="outline">Log in to message</Button>
+                    </router-link>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        </div>
+
+        <div class="hidden space-y-4 px-4 lg:col-span-2 lg:block lg:px-0">
+          <Card>
+            <CardContent class="space-y-4 p-6">
+              <div>
+                <h2 class="text-lg font-semibold">Dealer</h2>
                 <router-link
                   v-if="listing.organizationId"
                   :to="`/dealers/${listing.organizationId}`"
@@ -147,39 +297,40 @@
                   {{ listing.organizationName }}
                 </router-link>
               </div>
-            </div>
 
-            <form
-              v-if="userStore.user"
-              class="space-y-3 pt-2 border-t border-border"
-              @submit.prevent="submitMessage"
-            >
-              <h3 class="font-medium">Message dealer</h3>
-              <textarea
-                v-model="messageBody"
-                rows="4"
-                required
-                class="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-                placeholder="I'm interested in scheduling a tour…"
-              />
-              <p v-if="inquiryError" class="text-sm text-destructive">{{ inquiryError }}</p>
-              <p v-if="inquirySent" class="text-sm text-green-600">Message sent — check Messages in the top bar.</p>
-              <Button type="submit" class="w-full" :loading="inquiryLoading" loading-text="Sending…">
-                Send message
-              </Button>
-            </form>
-            <div v-else class="space-y-3 border-t border-border pt-2">
-              <h3 class="font-medium">Message dealer</h3>
-              <p class="text-sm text-muted-foreground">Log in to message this dealer in-app.</p>
-              <router-link to="/login">
-                <Button class="w-full" variant="outline">Log in to message</Button>
-              </router-link>
-            </div>
-          </CardContent>
-        </Card>
+              <form
+                v-if="userStore.user"
+                class="space-y-3 border-t border-border pt-2"
+                @submit.prevent="submitMessage"
+              >
+                <h3 class="font-medium">Message dealer</h3>
+                <textarea
+                  ref="messageInput"
+                  v-model="messageBody"
+                  rows="4"
+                  required
+                  class="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                  placeholder="I'm interested in scheduling a tour…"
+                />
+                <p v-if="inquiryError" class="text-sm text-destructive">{{ inquiryError }}</p>
+                <p v-if="inquirySent" class="text-sm text-green-600">Message sent — check Messages in the top bar.</p>
+                <Button type="submit" class="w-full" :loading="inquiryLoading" loading-text="Sending…">
+                  Send message
+                </Button>
+              </form>
+              <div v-else class="space-y-3 border-t border-border pt-2">
+                <h3 class="font-medium">Message dealer</h3>
+                <p class="text-sm text-muted-foreground">Log in to message this dealer in-app.</p>
+                <router-link to="/login">
+                  <Button class="w-full" variant="outline">Log in to message</Button>
+                </router-link>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
       </div>
+
     </div>
-  </div>
   </div>
 
   <ListingModal
@@ -195,7 +346,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { convex } from '@/lib/convex'
 import { api } from '@/lib/convex-generated'
 import { useUserStore } from '@/stores/user'
@@ -212,6 +363,7 @@ import ListingModal from '@/components/listings/ListingModal.vue'
 import ListingDetailSkeleton from '@/components/listings/ListingDetailSkeleton.vue'
 
 const route = useRoute()
+const router = useRouter()
 const userStore = useUserStore()
 const inboxStore = useInboxStore()
 const messagesStore = useMessagesStore()
@@ -228,6 +380,7 @@ const inquiryLoading = ref(false)
 const inquirySent = ref(false)
 const inquiryError = ref<string | null>(null)
 const messageBody = ref('')
+const messageInput = ref<HTMLTextAreaElement | null>(null)
 
 const heroImage = computed(() => listing.value?.images?.[activeImage.value]?.url ?? null)
 const lotRent = computed(() => formatLotRent(listing.value?.lotRentCents))
@@ -241,6 +394,18 @@ const detailActions = [
   'Get insurance',
 ]
 
+function goBack() {
+  if (window.history.length > 1) {
+    router.back()
+    return
+  }
+  void router.push('/search')
+}
+
+function scrollToMessage() {
+  document.getElementById('listing-message')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+}
+
 function onDetailAction(action: string) {
   if (!userStore.user) {
     authModal.show({
@@ -251,9 +416,8 @@ function onDetailAction(action: string) {
     return
   }
   messageBody.value = `Hi — I'd like to ${action.toLowerCase()} for ${listing.value?.title ?? 'this home'}.`
-  const form = document.querySelector('textarea')
-  form?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-  form?.focus()
+  scrollToMessage()
+  messageInput.value?.focus()
 }
 
 async function loadListing() {

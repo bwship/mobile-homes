@@ -45,6 +45,44 @@
         My dealer page
       </button>
 
+      <button
+        type="button"
+        class="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm hover:bg-muted"
+        @click="toggleTheme"
+      >
+        <span>{{ themeStore.isDark ? 'Light mode' : 'Dark mode' }}</span>
+        <svg
+          v-if="themeStore.isDark"
+          class="h-4 w-4 text-muted-foreground"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"
+          />
+        </svg>
+        <svg
+          v-else
+          class="h-4 w-4 text-muted-foreground"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"
+          />
+        </svg>
+      </button>
+
       <template v-if="userStore.canAccessAdmin">
         <div class="my-1 border-t border-border" />
         <p class="px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
@@ -145,12 +183,14 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { useAuthStore } from '@/stores/auth'
+import { useThemeStore } from '@/stores/theme'
 import { useImpersonateDialogStore } from '@/stores/impersonateDialog'
 import Button from '@/components/ui/Button.vue'
 
 const router = useRouter()
 const userStore = useUserStore()
 const authStore = useAuthStore()
+const themeStore = useThemeStore()
 const impersonateDialog = useImpersonateDialogStore()
 const menuOpen = ref(false)
 const logoutConfirmOpen = ref(false)
@@ -179,6 +219,10 @@ const dealerPageUrl = computed(() => {
   if (userStore.isDealer || userStore.isAdmin) return `/dealers/${orgId}`
   return null
 })
+
+function toggleTheme() {
+  void themeStore.setTheme(themeStore.isDark ? 'light' : 'dark')
+}
 
 function openImpersonate() {
   menuOpen.value = false

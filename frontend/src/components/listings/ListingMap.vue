@@ -69,15 +69,14 @@ function loadGoogleMapsScript(): Promise<void> {
 }
 
 function pinIcon(selected: boolean): google.maps.Icon {
-  // Unselected: solid primary with white rim (readable on satellite).
-  // Selected: larger, brighter fill + yellow accent ring.
-  const fill = selected ? '%238b5cf6' : '%236d28d9'
-  const stroke = selected ? '%23fde68a' : '%23ffffff'
-  const strokeWidth = selected ? 2.25 : 2
-  const size = selected ? 46 : 34
+  // PrefabIQ teal / emerald — high contrast on satellite.
+  const fill = selected ? '%2310b981' : '%23004c54'
+  const stroke = selected ? '%23ffffff' : '%23e8f3ef'
+  const strokeWidth = selected ? 2.5 : 2
+  const size = selected ? 48 : 36
   const svg = `
     <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 36">
-      <path fill="%23000000" opacity="0.35" d="M12 3C7.2 3 3.2 7 3.2 12.2c0 6.8 8.8 20.3 8.8 20.3s8.8-13.5 8.8-20.3C20.8 7 16.8 3 12 3z" transform="translate(0 1)"/>
+      <path fill="%23000000" opacity="0.4" d="M12 3C7.2 3 3.2 7 3.2 12.2c0 6.8 8.8 20.3 8.8 20.3s8.8-13.5 8.8-20.3C20.8 7 16.8 3 12 3z" transform="translate(0 1)"/>
       <path fill="${fill}" stroke="${stroke}" stroke-width="${strokeWidth}"
         d="M12 1C6.5 1 2 5.5 2 11c0 7.5 10 23 10 23s10-15.5 10-23C22 5.5 17.5 1 12 1z"/>
       <circle cx="12" cy="11" r="3.6" fill="%23ffffff"/>

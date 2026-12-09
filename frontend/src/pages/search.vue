@@ -104,10 +104,21 @@
         />
         <div
           v-if="selectedListing"
-          class="pointer-events-none absolute bottom-4 left-4 right-4 z-10 max-w-sm md:left-6"
+          class="pointer-events-none absolute bottom-[calc(5.75rem+env(safe-area-inset-bottom,0px))] left-4 right-4 z-10 max-w-sm md:left-6 lg:bottom-4"
         >
-          <div class="pointer-events-auto">
+          <div class="pointer-events-auto relative w-full rounded-2xl border border-white/30 bg-card shadow-[0_18px_50px_rgba(0,0,0,0.55)] ring-2 ring-primary/60 dark:border-white/20">
+            <button
+              type="button"
+              class="absolute -right-2 -top-2 z-20 inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-lg transition-colors hover:bg-muted"
+              aria-label="Close listing preview"
+              @click="clearMapSelection"
+            >
+              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.25">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
             <ListingCard
+              class="!w-full !max-w-none rounded-none border-0 shadow-none ring-0"
               :listing="selectedListing"
               :selected="true"
               variant="carousel"
@@ -211,18 +222,20 @@
       </div>
     </div>
 
-    <!-- Filters drawer -->
+    <!-- Filters drawer: full-screen on mobile, side panel on desktop -->
     <Teleport to="body">
       <div v-if="filtersOpen" class="fixed inset-0 z-[70]">
-        <div class="absolute inset-0 bg-black/45" @click="filtersOpen = false" />
+        <div class="absolute inset-0 bg-black/45 max-md:hidden" @click="filtersOpen = false" />
         <aside
-          class="absolute inset-y-0 right-0 flex w-full max-w-sm flex-col border-l border-border bg-card shadow-2xl"
+          class="absolute inset-0 flex w-full flex-col bg-card md:inset-y-0 md:left-auto md:right-0 md:max-w-sm md:border-l md:border-border md:shadow-2xl"
         >
-          <div class="flex h-14 shrink-0 items-center justify-between border-b border-border px-4">
-            <h2 class="text-sm font-semibold">Filters</h2>
+          <div
+            class="flex min-h-14 shrink-0 items-center justify-between border-b border-border px-4 pt-[env(safe-area-inset-top,0px)] md:h-14 md:pt-0"
+          >
+            <h2 class="text-base font-semibold md:text-sm">Filters</h2>
             <button
               type="button"
-              class="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+              class="inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
               aria-label="Close filters"
               @click="filtersOpen = false"
             >
@@ -232,7 +245,7 @@
             </button>
           </div>
 
-          <div class="flex-1 space-y-5 overflow-y-auto p-4">
+          <div class="flex-1 space-y-5 overflow-y-auto p-4 md:p-4">
             <div>
               <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Transaction</p>
               <div class="inline-flex w-full rounded-xl border border-border/60 bg-muted/30 p-1">
@@ -341,7 +354,10 @@
             </div>
           </div>
 
-          <div class="flex shrink-0 gap-2 border-t border-border p-4">
+          <div
+            class="flex shrink-0 gap-2 border-t border-border p-4"
+            style="padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px))"
+          >
             <Button type="button" variant="outline" class="flex-1" @click="clearFilters">Clear</Button>
             <Button type="button" class="flex-1" @click="applyFilters">Apply</Button>
           </div>
@@ -635,6 +651,10 @@ function clearFilters() {
 
 function onMapSelect(id: string) {
   selectedId.value = id
+}
+
+function clearMapSelection() {
+  selectedId.value = null
 }
 
 function goListing(id: string) {

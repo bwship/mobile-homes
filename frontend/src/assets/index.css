@@ -258,6 +258,107 @@
     @apply rounded-xl border border-border bg-card p-6 transition-all hover:border-primary/40 hover:shadow-md;
   }
 
+  .assetiq-page {
+    @apply flex min-h-full flex-1 flex-col bg-[#f3f7f7] dark:bg-background lg:flex-row;
+  }
+
+  .assetiq-side {
+    @apply flex flex-col gap-2 border-b border-white/10 bg-[#101820] px-5 py-7 text-white lg:w-[240px] lg:shrink-0 lg:border-b-0 lg:border-r;
+  }
+
+  .assetiq-nav-btn {
+    @apply rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-[#b9ceca] transition-colors hover:bg-white/5 hover:text-white;
+  }
+
+  .assetiq-nav-btn-active {
+    @apply bg-primary text-white hover:bg-primary hover:text-white;
+  }
+
+  .assetiq-main {
+    @apply flex min-w-0 flex-1 flex-col px-5 py-7 md:px-8 md:py-9;
+  }
+
+  .assetiq-hero {
+    @apply mb-7 flex flex-col gap-4 border-b border-border/70 pb-6 sm:flex-row sm:items-end sm:justify-between;
+  }
+
+  .assetiq-hero-meta {
+    @apply flex flex-col items-start gap-2 sm:items-end;
+  }
+
+  .assetiq-stat {
+    @apply rounded-2xl border border-border bg-card p-5 shadow-sm;
+  }
+
+  .assetiq-panel {
+    @apply rounded-2xl border border-border bg-card p-6 shadow-sm;
+  }
+
+  .assetiq-action {
+    @apply flex w-full items-center justify-between rounded-xl border border-border bg-background px-4 py-3 text-left text-sm font-semibold transition-colors hover:border-primary/40 hover:bg-muted/40;
+  }
+
+  .mobile-bottom-nav {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .mobile-bottom-nav-row {
+    @apply relative z-[1] flex h-[52px] items-center;
+  }
+
+  .mobile-bottom-nav-item {
+    @apply flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-muted-foreground transition-colors;
+  }
+
+  .mobile-bottom-nav-item-active {
+    @apply text-primary;
+  }
+
+  .mobile-bottom-nav-slot {
+    @apply flex-1;
+  }
+
+  .mobile-bottom-nav-search {
+    @apply absolute left-1/2 top-0 z-[2] flex h-[68px] w-[68px] -translate-x-1/2 -translate-y-[14px] items-center justify-center rounded-full border-[5px] border-card bg-primary text-primary-foreground shadow-lg transition-transform;
+  }
+
+  .mobile-bottom-nav-search:active {
+    transform: translateX(-50%) translateY(-14px) scale(0.96);
+  }
+
+  .mobile-bottom-nav-search-active {
+    @apply bg-[hsl(var(--brand-iq))] text-white;
+  }
+
+  .more-link {
+    @apply flex items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-4 transition-colors hover:border-primary/40 hover:bg-muted/30;
+  }
+
+  .more-link-active {
+    @apply border-primary/50 bg-primary/5;
+  }
+
+  .listing-detail {
+    @apply mx-auto max-w-6xl pb-8 md:px-6 md:py-8;
+  }
+
+  .listing-detail-gallery {
+    @apply overflow-hidden bg-muted md:rounded-2xl;
+  }
+
+  .listing-detail-hero {
+    @apply relative aspect-[4/3] w-full bg-muted md:aspect-[16/10];
+    min-height: 240px;
+  }
+
+  .listing-detail-specs {
+    @apply grid grid-cols-4 gap-2;
+  }
+
+  .listing-detail-spec {
+    @apply rounded-xl border border-border bg-card px-2 py-3 text-center;
+  }
+
   .trending-icon {
     @apply inline-flex h-8 w-8 items-center justify-center rounded-lg;
   }

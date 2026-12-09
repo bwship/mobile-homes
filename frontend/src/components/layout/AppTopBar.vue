@@ -1,20 +1,8 @@
 <template>
   <header class="z-40 shrink-0 border-b border-border bg-card">
-    <div class="flex min-h-[76px] flex-wrap items-center justify-between gap-3 px-[5%] py-3">
+    <div class="flex min-h-[64px] items-center justify-between gap-3 px-4 py-3 md:min-h-[76px] md:px-[5%]">
       <div class="flex min-w-0 flex-1 items-center gap-3 lg:gap-6">
-        <button
-          type="button"
-          class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border lg:hidden"
-          aria-label="Open menu"
-          @click="sidebar?.toggleSidebar()"
-        >
-          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-          </svg>
-        </button>
-
         <BrandLogo to="/" size="md" class="min-w-0 shrink-0" />
-
         <PrimaryNav />
       </div>
 
@@ -22,7 +10,7 @@
         <Tooltip text="Search" position="bottom">
           <router-link
             to="/search"
-            class="inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            class="hidden h-9 w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground lg:inline-flex"
             :class="isSearchActive && 'bg-muted text-foreground'"
             aria-label="Search"
           >
@@ -32,15 +20,13 @@
           </router-link>
         </Tooltip>
 
-        <ThemeToggle />
-
         <template v-if="userStore.user">
           <transition name="header-icons">
             <div v-show="!inboxStore.isOpen" class="flex items-center gap-0.5 sm:gap-1">
               <Tooltip text="Favorites" position="bottom">
                 <router-link
                   to="/favorites"
-                  class="relative inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                  class="relative hidden h-9 w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground lg:inline-flex"
                   :class="route.path.startsWith('/favorites') && 'bg-muted text-foreground'"
                   aria-label="Favorites"
                 >
@@ -120,7 +106,7 @@
             </router-link>
             <router-link
               to="/signup"
-              class="inline-flex h-10 items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:brightness-110"
+              class="inline-flex h-9 items-center justify-center rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground transition-colors hover:brightness-110 sm:h-10 sm:px-4"
             >
               Sign up
             </router-link>
@@ -132,14 +118,12 @@
 </template>
 
 <script setup lang="ts">
-import { computed, inject } from 'vue'
+import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import BrandLogo from '@/components/BrandLogo.vue'
-import ThemeToggle from '@/components/layout/ThemeToggle.vue'
 import PrimaryNav from '@/components/layout/PrimaryNav.vue'
 import TopBarUserMenu from '@/components/layout/TopBarUserMenu.vue'
 import Tooltip from '@/components/ui/Tooltip.vue'
-import { SIDEBAR_KEY, type SidebarContext } from '@/components/ui/sidebar'
 import { useFavoritesStore } from '@/stores/favorites'
 import { useInboxStore } from '@/stores/inbox'
 import { useMessagesStore } from '@/stores/messages'
@@ -147,7 +131,6 @@ import { useNotificationsStore } from '@/stores/notifications'
 import { useUserStore } from '@/stores/user'
 
 const route = useRoute()
-const sidebar = inject(SIDEBAR_KEY) as SidebarContext
 const favoritesStore = useFavoritesStore()
 const inboxStore = useInboxStore()
 const messagesStore = useMessagesStore()
