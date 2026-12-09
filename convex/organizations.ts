@@ -617,7 +617,7 @@ export const updateMemberRole = mutation({
   args: {
     userEmail: v.string(),
     membershipId: v.id("organization_user"),
-    role: v.union(v.literal("ADMIN"), v.literal("MEMBER")),
+    role: v.union(v.literal("OWNER"), v.literal("ADMIN"), v.literal("MEMBER")),
   },
   handler: async (ctx, args) => {
     const user = await getUserByEmailDoc(ctx, args.userEmail);
@@ -628,8 +628,36 @@ export const updateMemberRole = mutation({
     if (!(await canManageOrganization(ctx, user._id, membership.organizationId))) {
       throw new Error("Unauthorized");
     }
+    if (membership.isActive === false) {
+      throw new Error("Membership not found");
+    }
     if (membership.role === "OWNER") {
-      throw new Error("Cannot change owner role");
+      throw new Error("Transfer ownership to someone else instead of changing the current owner");
+    }
+
+    if (args.role === "OWNER") {
+      const actorIsPlatformAdmin = await isUserAdmin(ctx, user._id);
+      if (!actorIsPlatformAdmin) {
+        const actorRole = await getMembershipRole(ctx, user._id, membership.organizationId);
+        if (actorRole !== "OWNER") {
+          throw new Error("Only the owner can transfer ownership");
+        }
+      }
+
+      const memberships = await ctx.db
+        .query("organization_user")
+        .withIndex("by_organization", (q) => q.eq("organizationId", membership.organizationId))
+        .collect();
+
+      for (const row of memberships) {
+        if (row.isActive === false) continue;
+        if (row.role === "OWNER" && row._id !== membership._id) {
+          await ctx.db.patch(row._id, { role: "ADMIN" });
+        }
+      }
+
+      await ctx.db.patch(args.membershipId, { role: "OWNER" });
+      return { success: true, transferred: true };
     }
 
     await ctx.db.patch(args.membershipId, { role: args.role });

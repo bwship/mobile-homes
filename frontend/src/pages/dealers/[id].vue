@@ -398,12 +398,27 @@
                 <select
                   class="h-8 rounded-md border border-input bg-background px-2 text-xs"
                   :value="row.role"
-                  @change="changeRole(row.membershipId, ($event.target as HTMLSelectElement).value)"
+                  @change="onRoleSelect(row, ($event.target as HTMLSelectElement).value)"
                 >
+                  <option value="OWNER">Owner</option>
                   <option value="ADMIN">Admin</option>
                   <option value="MEMBER">Member</option>
                 </select>
-                <Button size="sm" variant="outline" @click="removeTeamMember(row.membershipId)">Remove</Button>
+                <button
+                  type="button"
+                  class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive"
+                  aria-label="Remove team member"
+                  title="Remove"
+                  @click="openRemoveMember(row)"
+                >
+                  <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3m-7 0h8"
+                    />
+                  </svg>
+                </button>
               </template>
             </li>
           </ul>
@@ -537,6 +552,64 @@
             </Button>
             <Button type="button" variant="destructive" :disabled="uploadingLogo" @click="confirmRemoveLogo">
               {{ uploadingLogo ? 'Removing…' : 'Remove photo' }}
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Remove team member confirm -->
+      <div
+        v-if="removeMemberOpen"
+        class="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4"
+      >
+        <div class="absolute inset-0 bg-black/50" @click="closeRemoveMember" />
+        <div
+          class="relative w-full max-w-sm rounded-t-2xl border border-border bg-background p-6 shadow-xl sm:rounded-2xl"
+        >
+          <h2 class="text-lg font-semibold">Remove team member?</h2>
+          <p class="mt-2 text-sm text-muted-foreground">
+            <span v-if="removeMemberTarget">
+              Remove <span class="font-semibold text-foreground">{{ removeMemberTarget.user.name }}</span>
+              ({{ removeMemberTarget.user.email }}) from this dealer team?
+            </span>
+            <span v-else>Remove this person from the team?</span>
+            They will lose access to manage listings for this dealer.
+          </p>
+          <div class="mt-6 flex justify-end gap-2">
+            <Button type="button" variant="outline" :disabled="removingMember" @click="closeRemoveMember">
+              Cancel
+            </Button>
+            <Button type="button" variant="destructive" :loading="removingMember" loading-text="Removing…" @click="confirmRemoveMember">
+              Remove
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Transfer ownership confirm -->
+      <div
+        v-if="transferOwnerOpen"
+        class="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4"
+      >
+        <div class="absolute inset-0 bg-black/50" @click="closeTransferOwner" />
+        <div
+          class="relative w-full max-w-sm rounded-t-2xl border border-border bg-background p-6 shadow-xl sm:rounded-2xl"
+        >
+          <h2 class="text-lg font-semibold">Transfer ownership?</h2>
+          <p class="mt-2 text-sm text-muted-foreground">
+            <span v-if="transferOwnerTarget">
+              Make <span class="font-semibold text-foreground">{{ transferOwnerTarget.user.name }}</span>
+              the owner of this dealer?
+            </span>
+            <span v-else>Transfer ownership to this team member?</span>
+            The current owner will become an admin.
+          </p>
+          <div class="mt-6 flex justify-end gap-2">
+            <Button type="button" variant="outline" :disabled="transferringOwner" @click="closeTransferOwner">
+              Cancel
+            </Button>
+            <Button type="button" :loading="transferringOwner" loading-text="Transferring…" @click="confirmTransferOwner">
+              Transfer ownership
             </Button>
           </div>
         </div>
@@ -716,6 +789,20 @@ const inviting = ref(false)
 const inviteMessage = ref('')
 const inviteError = ref(false)
 const lastInviteToken = ref<string | null>(null)
+
+type TeamMemberRow = {
+  membershipId: string
+  role: string
+  user: { name: string; email: string; imageUrl?: string | null }
+}
+
+const removeMemberOpen = ref(false)
+const removingMember = ref(false)
+const removeMemberTarget = ref<TeamMemberRow | null>(null)
+
+const transferOwnerOpen = ref(false)
+const transferringOwner = ref(false)
+const transferOwnerTarget = ref<TeamMemberRow | null>(null)
 
 const orgId = computed(() => route.params.id as string)
 
@@ -1098,27 +1185,82 @@ async function revokeTeamInvite(inviteId: string) {
   await loadTeam()
 }
 
-async function changeRole(membershipId: string, role: string) {
+function onRoleSelect(row: TeamMemberRow, role: string) {
+  if (role === 'OWNER') {
+    transferOwnerTarget.value = row
+    transferOwnerOpen.value = true
+    return
+  }
+  if (role !== 'ADMIN' && role !== 'MEMBER') return
+  void changeRole(row.membershipId, role)
+}
+
+async function changeRole(membershipId: string, role: 'OWNER' | 'ADMIN' | 'MEMBER') {
   const email = userStore.adminApiEmail || userStore.user?.email
-  if (!email || (role !== 'ADMIN' && role !== 'MEMBER')) return
+  if (!email) return
   await convex.mutation(api.organizations.updateMemberRole, {
     userEmail: email,
     membershipId: membershipId as any,
     role,
   })
   await loadTeam()
+  await loadOrg()
 }
 
-async function removeTeamMember(membershipId: string) {
+function openRemoveMember(row: TeamMemberRow) {
+  removeMemberTarget.value = row
+  removeMemberOpen.value = true
+}
+
+function closeRemoveMember() {
+  if (removingMember.value) return
+  removeMemberOpen.value = false
+  removeMemberTarget.value = null
+}
+
+async function confirmRemoveMember() {
   const email = userStore.adminApiEmail || userStore.user?.email
-  if (!email) return
-  if (!confirm('Remove this team member?')) return
-  await convex.mutation(api.organizations.removeMember, {
-    userEmail: email,
-    membershipId: membershipId as any,
-  })
-  await loadTeam()
-  await loadOrg()
+  const target = removeMemberTarget.value
+  if (!email || !target) return
+  removingMember.value = true
+  try {
+    await convex.mutation(api.organizations.removeMember, {
+      userEmail: email,
+      membershipId: target.membershipId as any,
+    })
+    removeMemberOpen.value = false
+    removeMemberTarget.value = null
+    await loadTeam()
+    await loadOrg()
+  } catch (err) {
+    alert(err instanceof Error ? err.message : 'Could not remove team member')
+  } finally {
+    removingMember.value = false
+  }
+}
+
+function closeTransferOwner() {
+  if (transferringOwner.value) return
+  transferOwnerOpen.value = false
+  transferOwnerTarget.value = null
+  // Reset selects back to loaded roles
+  void loadTeam()
+}
+
+async function confirmTransferOwner() {
+  const target = transferOwnerTarget.value
+  if (!target) return
+  transferringOwner.value = true
+  try {
+    await changeRole(target.membershipId, 'OWNER')
+    transferOwnerOpen.value = false
+    transferOwnerTarget.value = null
+  } catch (err) {
+    alert(err instanceof Error ? err.message : 'Could not transfer ownership')
+    void loadTeam()
+  } finally {
+    transferringOwner.value = false
+  }
 }
 
 async function tryAcceptInviteFromQuery() {
