@@ -22,9 +22,6 @@
           </div>
           <button type="submit" class="hero-search-btn">Search homes</button>
         </form>
-        <p class="relative z-[1] mt-3 text-sm text-[#c4d8d6]">
-          Try &ldquo;4 bedroom home with drywall&rdquo;
-        </p>
       </div>
     </section>
 
