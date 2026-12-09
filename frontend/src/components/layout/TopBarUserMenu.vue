@@ -1,20 +1,32 @@
 <template>
   <div v-if="userStore.user" ref="rootRef" class="relative ml-0.5">
-    <button
-      type="button"
-      class="inline-flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-primary text-[11px] font-black text-white ring-offset-background transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      :aria-expanded="menuOpen"
-      aria-label="Account menu"
-      @click.stop="menuOpen = !menuOpen"
+    <Tooltip
+      :text="impersonationTooltip"
+      position="bottom"
+      :disabled="!userStore.isImpersonating"
+      wrapper-class="inline-flex"
     >
-      <img
-        v-if="userStore.user.imageUrl"
-        :src="userStore.user.imageUrl"
-        :alt="userStore.user.name"
-        class="h-full w-full object-cover"
-      />
-      <span v-else>{{ initials }}</span>
-    </button>
+      <button
+        type="button"
+        class="inline-flex h-9 w-9 items-center justify-center overflow-hidden rounded-full text-[11px] font-black text-white ring-offset-background transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        :class="
+          userStore.isImpersonating
+            ? 'bg-amber-500 ring-2 ring-amber-400 ring-offset-2 ring-offset-background'
+            : 'bg-primary'
+        "
+        :aria-expanded="menuOpen"
+        :aria-label="userStore.isImpersonating ? impersonationTooltip : 'Account menu'"
+        @click.stop="menuOpen = !menuOpen"
+      >
+        <img
+          v-if="userStore.user.imageUrl"
+          :src="userStore.user.imageUrl"
+          :alt="userStore.user.name"
+          class="h-full w-full object-cover"
+        />
+        <span v-else>{{ initials }}</span>
+      </button>
+    </Tooltip>
 
     <div
       v-if="menuOpen"
@@ -186,6 +198,7 @@ import { useAuthStore } from '@/stores/auth'
 import { useThemeStore } from '@/stores/theme'
 import { useImpersonateDialogStore } from '@/stores/impersonateDialog'
 import Button from '@/components/ui/Button.vue'
+import Tooltip from '@/components/ui/Tooltip.vue'
 
 const router = useRouter()
 const userStore = useUserStore()
@@ -204,6 +217,11 @@ const initials = computed(() => {
     .slice(0, 2)
     .map((w) => w[0]?.toUpperCase() ?? '')
     .join('')
+})
+
+const impersonationTooltip = computed(() => {
+  const name = userStore.user?.name?.trim() || 'user'
+  return `Impersonating ${name}`
 })
 
 const roleLabel = computed(() => {
