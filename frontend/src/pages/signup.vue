@@ -1,5 +1,5 @@
 <template>
-  <AuthPanel title="Sign Up" subtitle="Create your Fordable account">
+  <AuthPanel title="Sign Up" subtitle="Create your PrefabIQ account">
     <form class="space-y-3" @submit.prevent="handleSubmit">
       <div class="space-y-2">
         <label for="name" class="auth-field-label mb-0">Full Name</label>

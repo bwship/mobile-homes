@@ -1,4 +1,4 @@
-# Fordable
+# PrefabIQ
 
 A self-contained mobile & manufactured home listings platform forked from the Fearless Naturals stack (Vue 3 + Convex). Browse homes on a map, view listing details, and let approved sellers publish inventory.
 
@@ -91,8 +91,9 @@ The workflow in `.github/workflows/deploy-convex.yml` deploys the backend to **C
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `SITE_URL` | Yes (prod) | Your Vercel site URL, e.g. `https://mobile-homes.vercel.app` |
-| `RESEND_API_KEY` | Optional | Resend API key for password-reset emails |
+| `SITE_URL` | Yes (prod) | Public site URL, e.g. `https://prefabiq.io` (used in reset links) |
+| `RESEND_API_KEY` | Yes (prod email) | Resend API key for password-reset / inquiry emails |
+| `EMAIL_FROM` | Optional | From header, default `PrefabIQ <noreply@prefabiq.io>` (domain must be verified in Resend) |
 
 Trigger a deploy manually from the GitHub Actions tab via **Run workflow**, or push to `main`.
 

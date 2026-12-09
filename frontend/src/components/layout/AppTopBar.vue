@@ -1,10 +1,10 @@
 <template>
-  <header class="z-40 shrink-0 border-b border-border/60 bg-background/90 backdrop-blur-md">
-    <div class="flex h-14 items-center justify-between gap-3 px-3 md:px-4">
-      <div class="flex min-w-0 flex-1 items-center gap-2 lg:gap-4">
+  <header class="z-40 shrink-0 border-b border-border bg-card">
+    <div class="flex min-h-[76px] flex-wrap items-center justify-between gap-3 px-[5%] py-3">
+      <div class="flex min-w-0 flex-1 items-center gap-3 lg:gap-6">
         <button
           type="button"
-          class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border/60 lg:hidden"
+          class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border lg:hidden"
           aria-label="Open menu"
           @click="sidebar?.toggleSidebar()"
         >
@@ -13,12 +13,12 @@
           </svg>
         </button>
 
-        <BrandLogo to="/" show-wordmark class="min-w-0 shrink-0" />
+        <BrandLogo to="/" size="md" class="min-w-0 shrink-0" />
 
         <PrimaryNav />
       </div>
 
-      <div class="flex shrink-0 items-center gap-0.5 sm:gap-1">
+      <div class="flex shrink-0 items-center gap-1 sm:gap-2">
         <Tooltip text="Search" position="bottom">
           <router-link
             to="/search"
@@ -111,18 +111,18 @@
           <TopBarUserMenu />
         </template>
         <template v-else>
-          <div class="ml-1.5 flex items-center gap-2 sm:gap-3">
+          <div class="ml-1 flex items-center gap-2 sm:gap-3">
             <router-link
               to="/login"
-              class="text-sm text-muted-foreground transition-colors hover:text-foreground"
+              class="hidden text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground sm:inline"
             >
               Log in
             </router-link>
             <router-link
-              to="/signup"
-              class="inline-flex h-9 items-center justify-center rounded-md bg-primary px-3.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+              to="/career"
+              class="inline-flex h-10 items-center justify-center rounded-lg border border-border bg-card px-4 text-sm font-semibold text-primary transition-colors hover:bg-muted"
             >
-              Sign up
+              Professional access
             </router-link>
           </div>
         </template>

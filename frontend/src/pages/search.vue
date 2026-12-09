@@ -676,8 +676,8 @@ watch(
   background: linear-gradient(
     105deg,
     hsl(var(--primary)) 0%,
-    hsl(280 70% 55%) 45%,
-    hsl(25 90% 55%) 100%
+    hsl(var(--brand-iq)) 55%,
+    hsl(168 55% 36%) 100%
   );
 }
 

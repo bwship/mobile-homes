@@ -1,55 +1,34 @@
 <template>
   <div>
-    <!-- Hero — traded-style fold -->
     <section class="hero-fold">
-      <div class="container flex flex-col items-center px-4 pb-10 pt-14 text-center md:pb-12 md:pt-20 lg:pt-24">
-        <p class="mb-5 text-xs font-black uppercase tracking-[0.28em] text-white/70 sm:text-sm">
-          Fordable
-        </p>
-
-        <h1 class="hero-headline mb-5 max-w-4xl text-white">
-          Where homebuyers<br />
-          <span class="hero-accent">belong</span>
+      <div class="relative z-[1] px-[7%] pb-[75px] pt-[85px] max-md:px-[5%] max-md:pb-12 max-md:pt-12">
+        <p class="prefab-eyebrow">The Manufactured & Modular Housing Platform</p>
+        <h1 class="hero-headline mt-4 max-w-4xl text-white">
+          Find the home.<br />
+          Build the life.
         </h1>
-
-        <p class="mb-8 max-w-xl text-base text-white/60 md:text-lg">
-          Closings, listings, dealers, and factories — manufactured homes nationwide in one place.
+        <p class="mt-4 max-w-xl text-lg text-[#c4d8d6]">
+          Discover factory-built homes, land and the people who make it possible.
         </p>
 
-        <div class="mb-10 flex flex-wrap items-center justify-center gap-3">
-          <router-link to="/signup" class="hero-cta-primary">List a home</router-link>
-          <router-link to="/closings" class="hero-cta-secondary">Browse Closings</router-link>
-        </div>
-
-        <form class="hero-search-shell w-full" @submit.prevent="goSearch">
+        <form class="hero-search-shell mt-7" @submit.prevent="goSearch">
           <div class="hero-search-inner">
             <input
               v-model="query"
               type="search"
-              placeholder="Search homes, cities, dealers…"
-              class="min-w-0 flex-1 bg-transparent text-sm text-white placeholder:text-white/40 outline-none sm:text-base"
+              placeholder="Describe your ideal home, location or features…"
+              class="min-w-0 flex-1 border-0 bg-transparent px-3 py-3 text-[#101820] outline-none placeholder:text-muted-foreground"
             />
-            <select
-              v-model="listingType"
-              class="hidden h-9 cursor-pointer rounded-full border-0 bg-transparent text-xs font-medium text-white/70 outline-none sm:block"
-            >
-              <option value="" class="bg-zinc-900 text-white">Sale & rent</option>
-              <option value="SALE" class="bg-zinc-900 text-white">For sale</option>
-              <option value="RENT" class="bg-zinc-900 text-white">For rent</option>
-            </select>
-            <button type="submit" class="hero-search-btn" aria-label="Search">
-              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-4.35-4.35M11 18a7 7 0 100-14 7 7 0 000 14z" />
-              </svg>
-            </button>
           </div>
+          <button type="submit" class="hero-search-btn">Search homes</button>
         </form>
+        <p class="relative z-[1] mt-3 text-sm text-[#c4d8d6]">
+          Try &ldquo;4 bedroom home with drywall&rdquo;
+        </p>
       </div>
-
-      <CompanyMarquee :companies="dealers" />
     </section>
 
-    <div class="container py-8 md:py-12">
+    <div class="prefab-wrap">
       <Card
         v-if="userStore.isDealer && !userStore.user?.isApproved"
         class="mb-10 border-yellow-200 bg-yellow-50 dark:border-yellow-900 dark:bg-yellow-900/20"
@@ -62,196 +41,82 @@
         </CardContent>
       </Card>
 
-      <!-- Market chips -->
-      <section id="markets" v-if="topStates.length" class="mb-10 md:mb-14 scroll-mt-20">
-        <h2 class="mb-4 text-sm font-bold uppercase tracking-wider text-muted-foreground">Browse by market</h2>
-        <div class="flex gap-2 overflow-x-auto pb-1 scrollbar-hide -mx-1 px-1">
-          <button
-            v-for="state in topStates"
-            :key="state"
-            type="button"
-            class="market-chip"
-            @click="goState(state)"
-          >
-            {{ state }}
-          </button>
-          <button type="button" class="market-chip text-primary" @click="goAllMarkets">
-            All markets →
-          </button>
+      <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p class="prefab-eyebrow">Discover inventory</p>
+          <h2 class="mt-2 text-3xl font-bold tracking-tight">Homes worth coming home to.</h2>
         </div>
-      </section>
+        <router-link
+          to="/search"
+          class="inline-flex h-11 items-center justify-center rounded-lg border border-border bg-card px-5 text-sm font-semibold text-primary hover:bg-muted"
+        >
+          Explore all homes
+        </router-link>
+      </div>
 
-      <!-- Carousels -->
-      <ListingCarousel
-        title="Recently listed"
-        subtitle="Fresh inventory from approved dealers"
-        :view-all-to="{ path: '/search' }"
-        :listings="recentListings"
-        :loading="loading"
-      />
+      <div v-if="loading" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div v-for="n in 4" :key="n" class="h-80 animate-pulse rounded-xl border border-border bg-muted" />
+      </div>
+      <div v-else-if="listings.length === 0" class="rounded-xl border border-border bg-card p-10 text-center text-muted-foreground">
+        No live listings yet.
+      </div>
+      <div v-else class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <ListingCard v-for="listing in listings" :key="listing._id" :listing="listing" />
+      </div>
 
-      <RecentlyClosedSection
-        v-model:deal-kind="closedDealKind"
-        :listings="closedListings"
-        :loading="loading || closedLoading"
-      />
-
-      <TrendingThisWeek
-        v-if="!loading"
-        :data="trending"
-        @select-state="goState"
-      />
-
-      <ListingCarousel
-        v-if="!loading && rentListings.length"
-        title="Homes for rent"
-        subtitle="Monthly rentals in mobile home communities"
-        :view-all-to="{ path: '/search', query: { type: 'RENT' } }"
-        :listings="rentListings"
-        :loading="loading"
-      />
-
-      <ListingCarousel
-        v-if="!loading && saleListings.length"
-        title="Homes for sale"
-        subtitle="Manufactured & mobile homes on the market"
-        :view-all-to="{ path: '/search', query: { type: 'SALE' } }"
-        :listings="saleListings"
-        :loading="loading"
-      />
-
-      <!-- CTA tiles -->
-      <section class="grid gap-4 md:grid-cols-2 md:gap-6">
-        <div class="feature-tile">
-          <h2 class="mb-2 text-xl font-extrabold tracking-tight">Sell a mobile home</h2>
-          <p class="mb-5 text-sm text-muted-foreground">List your inventory and reach buyers searching nationwide.</p>
-          <router-link to="/signup">
-            <Button class="font-semibold">List a home</Button>
-          </router-link>
-        </div>
-        <div class="feature-tile">
-          <h2 class="mb-2 text-xl font-extrabold tracking-tight">Browse on the map</h2>
-          <p class="mb-5 text-sm text-muted-foreground">Explore homes for sale and rent with a map + list split view.</p>
-          <router-link to="/search">
-            <Button variant="outline" class="font-semibold">Open map search</Button>
-          </router-link>
+      <section class="mt-12">
+        <h2 class="mb-5 text-3xl font-bold tracking-tight">Every step of homeownership.</h2>
+        <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div v-for="step in steps" :key="step.title" class="feature-tile">
+            <h3 class="text-lg font-bold">{{ step.title }}</h3>
+            <p class="mt-2 text-sm text-muted-foreground">{{ step.detail }}</p>
+            <router-link
+              :to="step.to"
+              class="mt-4 inline-flex h-10 items-center justify-center rounded-lg border border-border bg-card px-4 text-sm font-semibold text-primary hover:bg-muted"
+            >
+              Explore
+            </router-link>
+          </div>
         </div>
       </section>
     </div>
-
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { convex } from '@/lib/convex'
 import { api } from '@/lib/convex-generated'
 import { useUserStore } from '@/stores/user'
-import Button from '@/components/ui/Button.vue'
 import Card from '@/components/ui/Card.vue'
 import CardContent from '@/components/ui/CardContent.vue'
-import ListingCarousel from '@/components/listings/ListingCarousel.vue'
-import RecentlyClosedSection, { type ClosedDealKind } from '@/components/listings/RecentlyClosedSection.vue'
-import TrendingThisWeek, { type TrendingData } from '@/components/listings/TrendingThisWeek.vue'
-import CompanyMarquee, { type MarqueeCompany } from '@/components/layout/CompanyMarquee.vue'
-import { useAuthModalStore } from '@/stores/authModal'
+import ListingCard from '@/components/listings/ListingCard.vue'
 
 const router = useRouter()
 const userStore = useUserStore()
-const authModal = useAuthModalStore()
 
 const query = ref('')
-const listingType = ref('')
 const listings = ref<any[]>([])
-const dealers = ref<MarqueeCompany[]>([])
-const closedListings = ref<any[]>([])
-const closedDealKind = ref<ClosedDealKind>('SALE')
-const closedLoading = ref(false)
-const trending = ref<TrendingData | null>(null)
 const loading = ref(true)
 
-const recentListings = computed(() => listings.value.slice(0, 12))
-const rentListings = computed(() => listings.value.filter((l) => l.listingType === 'RENT').slice(0, 10))
-const saleListings = computed(() => listings.value.filter((l) => l.listingType === 'SALE').slice(0, 10))
-
-const topStates = computed(() => {
-  const counts = new Map<string, number>()
-  for (const listing of listings.value) {
-    counts.set(listing.state, (counts.get(listing.state) ?? 0) + 1)
-  }
-  return [...counts.entries()]
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 8)
-    .map(([state]) => state)
-})
+const steps = [
+  { title: 'Find a Pro', detail: 'Connect with industry specialists.', to: '/pros' },
+  { title: 'AssetIQ', detail: 'Your home, organized for life.', to: '/assetiq' },
+  { title: 'Sell', detail: 'Reach buyers looking for factory-built homes.', to: '/sell' },
+  { title: 'Insights', detail: 'Industry news and homeowner resources.', to: '/news' },
+]
 
 function goSearch() {
   router.push({
     path: '/search',
-    query: {
-      q: query.value || undefined,
-      type: listingType.value || undefined,
-    },
+    query: { q: query.value || undefined },
   })
 }
-
-function requireAuthForMarket(state?: string) {
-  if (userStore.user) {
-    router.push({
-      path: '/search',
-      query: state ? { state } : undefined,
-    })
-    return
-  }
-  authModal.show({
-    mode: 'login',
-    title: 'Log in to browse markets',
-    reason: 'You must be logged in to change market filters.',
-    onSuccess: () => {
-      router.push({
-        path: '/search',
-        query: state ? { state } : undefined,
-      })
-    },
-  })
-}
-
-function goState(state: string) {
-  requireAuthForMarket(state)
-}
-
-function goAllMarkets() {
-  requireAuthForMarket()
-}
-
-async function loadClosed() {
-  closedLoading.value = true
-  try {
-    closedListings.value = (await convex.query(api.listings.getRecentlyClosed, {
-      limit: 12,
-      listingType: closedDealKind.value,
-    })) as any[]
-  } finally {
-    closedLoading.value = false
-  }
-}
-
-watch(closedDealKind, () => {
-  loadClosed()
-})
 
 onMounted(async () => {
   try {
-    const [listingsRes, trendingRes, dealersRes] = await Promise.all([
-      convex.query(api.listings.getPublicListings, { limit: 24 }),
-      convex.query(api.listings.getTrendingThisWeek, {}),
-      convex.query(api.organizations.getFeaturedDealers, {}),
-      loadClosed(),
-    ])
-    listings.value = listingsRes as any[]
-    trending.value = trendingRes as TrendingData
-    dealers.value = dealersRes as MarqueeCompany[]
+    listings.value = (await convex.query(api.listings.getPublicListings, { limit: 12 })) as any[]
   } catch (err) {
     console.error(err)
   } finally {

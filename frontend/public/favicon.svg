@@ -1,15 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <defs>
-    <linearGradient id="bg" x1="10" y1="6" x2="54" y2="58" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#818CF8"/>
-      <stop offset="1" stop-color="#4F46E5"/>
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="16" fill="url(#bg)"/>
-  <!-- roof peak -->
-  <path d="M20 22 L32 12 L44 22" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <!-- M -->
-  <path d="M14 46 V26 L23 38 L32 26 V46" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-  <!-- H (shares center with M peak at x=32) -->
-  <path d="M32 26 V46 M32 36 H48 M48 26 V46" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <rect width="64" height="64" rx="14" fill="#004c54"/>
+  <!-- roof -->
+  <path
+    d="M18 27 L32 14 L46 27"
+    stroke="#ffffff"
+    stroke-width="3.75"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <!-- i stem -->
+  <rect x="21.5" y="33" width="5.5" height="18" rx="1.5" fill="#10b981"/>
+  <!-- i dot -->
+  <circle cx="24.25" cy="28.5" r="2.6" fill="#10b981"/>
+  <!-- q bowl -->
+  <circle cx="39.5" cy="41" r="9" stroke="#10b981" stroke-width="5" fill="none"/>
+  <!-- q tail -->
+  <path
+    d="M44.5 47.5 L49.5 53"
+    stroke="#10b981"
+    stroke-width="5"
+    stroke-linecap="round"
+  />
 </svg>

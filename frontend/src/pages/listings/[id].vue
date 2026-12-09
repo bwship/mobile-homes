@@ -101,7 +101,7 @@
             </div>
           </div>
 
-          <div class="flex flex-wrap gap-4 text-sm mb-6">
+          <div class="mb-6 flex flex-wrap gap-4 text-sm">
             <span v-if="listing.beds != null"><strong>{{ listing.beds }}</strong> beds</span>
             <span v-if="listing.baths != null"><strong>{{ listing.baths }}</strong> baths</span>
             <span v-if="listing.sqft != null"><strong>{{ listing.sqft.toLocaleString() }}</strong> sq ft</span>
@@ -109,7 +109,19 @@
             <span v-if="listing.manufacturer">{{ listing.manufacturer }} {{ listing.model }}</span>
           </div>
 
-          <p v-if="listing.communityName" class="text-sm text-muted-foreground mb-4">Community: {{ listing.communityName }}</p>
+          <div class="mb-6 flex flex-wrap gap-2">
+            <Button
+              v-for="action in detailActions"
+              :key="action"
+              variant="outline"
+              size="sm"
+              @click="onDetailAction(action)"
+            >
+              {{ action }}
+            </Button>
+          </div>
+
+          <p v-if="listing.communityName" class="mb-4 text-sm text-muted-foreground">Community: {{ listing.communityName }}</p>
 
           <div class="prose prose-sm dark:prose-invert max-w-none">
             <p class="whitespace-pre-wrap">{{ listing.description || 'Contact the dealer for more details about this home.' }}</p>
@@ -218,6 +230,30 @@ const messageBody = ref('')
 
 const heroImage = computed(() => listing.value?.images?.[activeImage.value]?.url ?? null)
 const lotRent = computed(() => formatLotRent(listing.value?.lotRentCents))
+
+const detailActions = [
+  'Schedule tour',
+  'Request quote',
+  'Make offer',
+  'Make deposit',
+  'Get financing',
+  'Get insurance',
+]
+
+function onDetailAction(action: string) {
+  if (!userStore.user) {
+    authModal.show({
+      mode: 'login',
+      title: action,
+      reason: `Log in to ${action.toLowerCase()} on this home.`,
+    })
+    return
+  }
+  messageBody.value = `Hi — I'd like to ${action.toLowerCase()} for ${listing.value?.title ?? 'this home'}.`
+  const form = document.querySelector('textarea')
+  form?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  form?.focus()
+}
 
 async function loadListing() {
   const id = route.params.id as string

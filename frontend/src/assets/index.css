@@ -4,62 +4,68 @@
 
 @layer base {
   :root {
-    --background: 220 20% 98%;
-    --foreground: 222 47% 11%;
+    --background: 150 17% 98%;
+    --foreground: 210 33% 9%;
     --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    --card-foreground: 210 33% 9%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
-    --primary: 243 75% 52%;
+    --popover-foreground: 210 33% 9%;
+    --primary: 186 100% 16.5%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 220 14% 96%;
-    --secondary-foreground: 222 47% 11%;
-    --muted: 220 14% 96%;
-    --muted-foreground: 220 9% 46%;
-    --accent: 243 75% 96%;
-    --accent-foreground: 243 75% 40%;
+    --secondary: 150 14% 96%;
+    --secondary-foreground: 210 33% 9%;
+    --muted: 150 14% 96%;
+    --muted-foreground: 166 8% 43%;
+    --accent: 152 45% 94%;
+    --accent-foreground: 160 84% 28%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 100%;
-    --border: 220 13% 91%;
-    --input: 220 13% 91%;
-    --ring: 243 75% 52%;
+    --border: 150 12% 90%;
+    --input: 150 12% 90%;
+    --ring: 186 100% 16.5%;
     --radius: 0.75rem;
     --sidebar: 0 0% 100%;
-    --sidebar-foreground: 222 47% 11%;
-    --sidebar-border: 220 13% 91%;
-    --sidebar-accent: 243 75% 96%;
-    --sidebar-accent-foreground: 243 75% 40%;
-    --deal: 84 100% 45%;
-    --deal-foreground: 0 0% 0%;
+    --sidebar-foreground: 210 33% 9%;
+    --sidebar-border: 150 12% 90%;
+    --sidebar-accent: 152 45% 94%;
+    --sidebar-accent-foreground: 160 84% 28%;
+    --deal: 160 84% 39%;
+    --deal-foreground: 0 0% 100%;
+    --brand-iq: 160 84% 39%;
+    --brand-ink: 210 33% 9%;
+    --brand-nav: 168 100% 27%;
   }
 
   .dark {
-    --background: 222 47% 6%;
-    --foreground: 210 40% 98%;
-    --card: 222 47% 9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222 47% 9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 239 84% 67%;
+    --background: 210 33% 7%;
+    --foreground: 150 20% 95%;
+    --card: 210 28% 10%;
+    --card-foreground: 150 20% 95%;
+    --popover: 210 28% 10%;
+    --popover-foreground: 150 20% 95%;
+    --primary: 168 55% 42%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 217 33% 14%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217 33% 12%;
-    --muted-foreground: 215 20% 65%;
-    --accent: 243 50% 18%;
-    --accent-foreground: 239 84% 75%;
+    --secondary: 210 22% 14%;
+    --secondary-foreground: 150 20% 95%;
+    --muted: 210 22% 12%;
+    --muted-foreground: 160 12% 62%;
+    --accent: 168 30% 16%;
+    --accent-foreground: 160 70% 65%;
     --destructive: 0 62.8% 50%;
     --destructive-foreground: 0 0% 100%;
-    --border: 217 33% 17%;
-    --input: 217 33% 14%;
-    --ring: 239 84% 67%;
-    --sidebar: 222 47% 8%;
-    --sidebar-foreground: 210 40% 98%;
-    --sidebar-border: 217 33% 17%;
-    --sidebar-accent: 243 50% 18%;
-    --sidebar-accent-foreground: 239 84% 75%;
-    --deal: 84 100% 55%;
+    --border: 210 18% 18%;
+    --input: 210 18% 16%;
+    --ring: 168 55% 42%;
+    --sidebar: 210 33% 8%;
+    --sidebar-foreground: 150 20% 95%;
+    --sidebar-border: 210 18% 18%;
+    --sidebar-accent: 168 30% 16%;
+    --sidebar-accent-foreground: 160 70% 65%;
+    --deal: 160 84% 45%;
     --deal-foreground: 0 0% 0%;
+    --brand-iq: 160 84% 45%;
+    --brand-ink: 0 0% 100%;
+    --brand-nav: 168 70% 45%;
   }
 }
 
@@ -118,58 +124,60 @@
 
 @layer components {
   .hero-headline {
-    @apply text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.05];
+    @apply text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold leading-[1.06];
+    letter-spacing: -0.04em;
   }
 
   .hero-accent {
-    color: hsl(var(--primary));
+    color: hsl(var(--brand-iq));
   }
 
   .hero-fold {
-    @apply relative overflow-hidden border-b border-white/10;
+    @apply relative overflow-hidden;
     background:
-      radial-gradient(ellipse 80% 60% at 50% -10%, hsl(var(--primary) / 0.22), transparent 55%),
-      radial-gradient(ellipse 50% 40% at 80% 80%, hsl(243 75% 52% / 0.12), transparent 50%),
-      #050505;
+      radial-gradient(ellipse at 90% 100%, #08766c 0, transparent 55%),
+      linear-gradient(115deg, #101820, #004c54);
+    color: white;
+  }
+
+  .hero-fold::after {
+    content: '';
+    position: absolute;
+    right: -70px;
+    bottom: -180px;
+    width: 520px;
+    height: 520px;
+    border: 1px solid rgb(255 255 255 / 0.13);
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 40px rgb(255 255 255 / 0.03),
+      0 0 0 80px rgb(255 255 255 / 0.03),
+      0 0 0 120px rgb(255 255 255 / 0.03);
+    pointer-events: none;
   }
 
   .hero-cta-primary {
-    @apply inline-flex h-11 items-center justify-center rounded-full px-6 text-sm font-bold transition-all hover:brightness-110;
+    @apply inline-flex h-11 items-center justify-center rounded-lg px-6 text-sm font-semibold transition-all hover:brightness-110;
     background-color: hsl(var(--primary));
     color: hsl(var(--primary-foreground));
-    box-shadow: 0 0 24px hsl(var(--primary) / 0.4);
   }
 
   .hero-cta-secondary {
-    @apply inline-flex h-11 items-center justify-center rounded-full border border-white/25 bg-transparent px-6 text-sm font-bold text-white transition-colors hover:border-white/50 hover:bg-white/5;
+    @apply inline-flex h-11 items-center justify-center rounded-lg border border-white/25 bg-transparent px-6 text-sm font-semibold text-white transition-colors hover:border-white/50 hover:bg-white/5;
   }
 
   .hero-search-shell {
-    @apply relative mx-auto w-full max-w-2xl rounded-full p-[1.5px];
-    background: linear-gradient(
-      105deg,
-      hsl(var(--primary)),
-      hsl(280 70% 55%),
-      hsl(25 90% 55%),
-      hsl(var(--primary))
-    );
-    background-size: 200% 200%;
-    animation: hero-glow-shift 6s ease infinite;
-    box-shadow:
-      0 0 0 1px hsl(var(--primary) / 0.25),
-      0 0 28px hsl(var(--primary) / 0.3),
-      0 0 48px hsl(243 75% 52% / 0.2);
+    @apply relative z-[1] mx-auto flex w-full max-w-[780px] gap-2 rounded-[10px] bg-white p-[7px];
   }
 
   .hero-search-inner {
-    @apply flex items-center gap-2 rounded-full bg-[#0a0a0a] pl-5 pr-1.5 py-1.5;
+    @apply flex min-w-0 flex-1 items-center gap-2;
   }
 
   .hero-search-btn {
-    @apply inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-transform hover:scale-105;
+    @apply inline-flex h-11 shrink-0 items-center justify-center rounded-lg px-5 text-sm font-semibold transition-transform hover:brightness-110;
     background-color: hsl(var(--primary));
     color: hsl(var(--primary-foreground));
-    box-shadow: 0 0 18px hsl(var(--primary) / 0.5);
   }
 
   .hero-logo-rail {
@@ -201,22 +209,12 @@
     }
   }
 
-  @keyframes hero-glow-shift {
-    0%,
-    100% {
-      background-position: 0% 50%;
-    }
-    50% {
-      background-position: 100% 50%;
-    }
-  }
-
   .stat-pill {
     @apply inline-flex items-center gap-2 rounded-full border border-border/60 bg-card px-4 py-2 text-sm font-semibold shadow-sm;
   }
 
   .market-chip {
-    @apply inline-flex shrink-0 items-center rounded-full border border-border/60 bg-card px-4 py-2 text-sm font-semibold transition-colors hover:border-primary/40 hover:bg-accent hover:text-accent-foreground;
+    @apply inline-flex shrink-0 items-center rounded-lg border border-border bg-card px-3.5 py-2 text-sm font-semibold transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground;
   }
 
   .carousel-card {
@@ -231,7 +229,7 @@
   }
 
   .feature-tile {
-    @apply rounded-2xl border border-border/60 bg-card p-6 transition-all hover:border-primary/30 hover:shadow-md;
+    @apply rounded-xl border border-border bg-card p-6 transition-all hover:border-primary/40 hover:shadow-md;
   }
 
   .trending-icon {
@@ -288,7 +286,7 @@
     right: -12%;
     width: 480px;
     height: 480px;
-    background: hsl(var(--primary) / 0.1);
+    background: hsl(var(--brand-iq) / 0.12);
   }
 
   .auth-field-label {
@@ -301,6 +299,26 @@
 
   .auth-footer-text {
     @apply text-center text-xs text-muted-foreground;
+  }
+
+  .prefab-eyebrow {
+    @apply text-[11px] font-extrabold uppercase tracking-[0.14em];
+    color: hsl(var(--brand-iq));
+  }
+
+  .prefab-tag {
+    @apply inline-block rounded-[5px] px-2.5 py-1 text-[11px] font-bold;
+    background: #e7f5ee;
+    color: #087753;
+  }
+
+  .dark .prefab-tag {
+    background: hsl(160 40% 16%);
+    color: hsl(160 70% 65%);
+  }
+
+  .prefab-wrap {
+    @apply mx-auto max-w-[1440px] px-[5%] py-10;
   }
 }
 

@@ -1,7 +1,18 @@
 <template>
   <div class="container py-6 md:py-8">
-    <h1 class="mb-2 text-3xl font-bold">Favorites</h1>
-    <p class="mb-8 text-muted-foreground">Homes you’ve saved while browsing.</p>
+    <div class="mb-8 flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <h1 class="mb-2 text-3xl font-bold">Favorites</h1>
+        <p class="text-muted-foreground">Homes you’ve saved while browsing.</p>
+      </div>
+      <router-link
+        v-if="userStore.user && listings.length > 1"
+        to="/compare"
+        class="inline-flex h-10 items-center justify-center rounded-lg border border-border bg-card px-4 text-sm font-semibold text-primary hover:bg-muted"
+      >
+        Compare saved
+      </router-link>
+    </div>
 
     <div v-if="!userStore.user" class="py-12 text-center">
       <p class="mb-4 text-muted-foreground">Log in to save favorites.</p>

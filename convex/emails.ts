@@ -2,6 +2,7 @@ import { v } from "convex/values";
 import { internalAction } from "./_generated/server";
 
 const SITE_URL = process.env.SITE_URL ?? "http://localhost:5173";
+const EMAIL_FROM = process.env.EMAIL_FROM ?? "PrefabIQ <noreply@prefabiq.io>";
 
 export const sendPasswordResetEmail = internalAction({
   args: {
@@ -26,10 +27,10 @@ export const sendPasswordResetEmail = internalAction({
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        from: "Fordable <noreply@example.com>",
+        from: EMAIL_FROM,
         to: args.email,
-        subject: "Reset your password",
-        html: `<p>${greeting}</p><p><a href="${resetUrl}">Reset your password</a></p><p>This link expires in 1 hour.</p>`,
+        subject: "Reset your PrefabIQ password",
+        html: `<p>${greeting}</p><p><a href="${resetUrl}">Reset your password</a></p><p>This link expires in 1 hour.</p><p>— PrefabIQ</p>`,
       }),
     });
 
@@ -63,7 +64,7 @@ export const sendListingInquiryEmail = internalAction({
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        from: "Fordable <noreply@example.com>",
+        from: EMAIL_FROM,
         to: args.sellerEmail,
         reply_to: args.fromEmail,
         subject: `Inquiry: ${args.listingTitle}`,

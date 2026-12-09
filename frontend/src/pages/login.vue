@@ -1,5 +1,5 @@
 <template>
-  <AuthPanel title="Log In" subtitle="Welcome back to Fordable">
+  <AuthPanel title="Log In" subtitle="Welcome back to PrefabIQ">
     <form class="space-y-4" @submit.prevent="handleSubmit">
       <div class="space-y-2">
         <label for="email" class="auth-field-label mb-0">Email</label>
