@@ -11,11 +11,12 @@
       {{ item.label }}
     </router-link>
     <router-link
+      v-if="userStore.canAccessAdmin"
       to="/career"
       class="mt-2 block rounded-lg border border-border px-3 py-2.5 text-sm font-semibold hover:bg-muted"
       @click="emit('navigate')"
     >
-      Professional access
+      Professional+
     </router-link>
   </div>
 </template>
@@ -23,9 +24,11 @@
 <script setup lang="ts">
 import { useRoute } from 'vue-router'
 import { primaryNavItems } from '@/lib/primaryNav'
+import { useUserStore } from '@/stores/user'
 
 const emit = defineEmits<{ navigate: [] }>()
 const route = useRoute()
+const userStore = useUserStore()
 
 function isActive(to: string) {
   if (to === '/search') {

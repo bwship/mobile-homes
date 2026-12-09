@@ -114,15 +114,15 @@
           <div class="ml-1 flex items-center gap-2 sm:gap-3">
             <router-link
               to="/login"
-              class="hidden text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground sm:inline"
+              class="text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground"
             >
               Log in
             </router-link>
             <router-link
-              to="/career"
-              class="inline-flex h-10 items-center justify-center rounded-lg border border-border bg-card px-4 text-sm font-semibold text-primary transition-colors hover:bg-muted"
+              to="/signup"
+              class="inline-flex h-10 items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:brightness-110"
             >
-              Professional access
+              Sign up
             </router-link>
           </div>
         </template>

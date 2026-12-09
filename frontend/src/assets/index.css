@@ -33,6 +33,7 @@
     --deal-foreground: 0 0% 100%;
     --brand-iq: 160 84% 39%;
     --brand-ink: 210 33% 9%;
+    --brand-shell: 210 33% 9%;
     --brand-nav: 168 100% 27%;
   }
 
@@ -65,6 +66,7 @@
     --deal-foreground: 0 0% 0%;
     --brand-iq: 160 84% 45%;
     --brand-ink: 0 0% 100%;
+    --brand-shell: 210 33% 9%;
     --brand-nav: 168 70% 45%;
   }
 }

@@ -29,6 +29,13 @@ router.beforeEach((to) => {
     if (!userStore.canAccessAdmin) return { path: '/' }
   }
 
+  // Professional+ workspace preview is admin-only for now.
+  if (to.path === '/career' || to.path.startsWith('/career/')) {
+    if (to.path === '/career/public') return true
+    if (!user) return { path: '/login', query: { redirect: to.fullPath } }
+    if (!userStore.canAccessAdmin) return { path: '/' }
+  }
+
   if (to.path === '/favorites' && !user) {
     return { path: '/login', query: { redirect: to.fullPath } }
   }

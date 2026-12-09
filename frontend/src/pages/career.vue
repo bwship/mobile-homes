@@ -1,6 +1,6 @@
 <template>
-  <div class="flex min-h-[700px] flex-col lg:flex-row">
-    <aside class="bg-[hsl(var(--brand-ink))] px-4 py-7 text-white lg:w-[220px] lg:shrink-0">
+  <div class="flex min-h-[700px] flex-col bg-background lg:flex-row">
+    <aside class="bg-[#101820] px-4 py-7 text-white lg:w-[220px] lg:shrink-0">
       <p class="prefab-eyebrow text-[hsl(var(--brand-iq))]">Professional+</p>
       <h2 class="mt-2 text-lg font-bold">My career</h2>
       <nav class="mt-4 flex flex-wrap gap-1 lg:flex-col">
