@@ -1,5 +1,5 @@
 <template>
-  <header class="z-40 shrink-0 border-b border-border bg-card">
+  <header class="relative z-[60] shrink-0 border-b border-border bg-card">
     <div class="flex min-h-[64px] items-center justify-between gap-3 px-4 py-3 md:min-h-[76px] md:px-[5%]">
       <div class="flex min-w-0 flex-1 items-center gap-3 lg:gap-6">
         <BrandLogo to="/" size="md" class="min-w-0 shrink-0" />

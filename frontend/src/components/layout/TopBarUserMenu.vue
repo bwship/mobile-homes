@@ -30,7 +30,7 @@
 
     <div
       v-if="menuOpen"
-      class="absolute right-0 top-full z-50 mt-2 w-56 overflow-hidden rounded-xl border border-border bg-card py-1 shadow-xl"
+      class="absolute right-0 top-full z-[70] mt-2 w-56 overflow-hidden rounded-xl border border-border bg-card py-1 shadow-xl"
     >
       <div class="border-b border-border px-3 py-2">
         <p class="truncate text-sm font-semibold">{{ userStore.user.name }}</p>
