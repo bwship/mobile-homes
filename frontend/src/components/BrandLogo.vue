@@ -3,7 +3,7 @@
     :is="to ? 'router-link' : 'div'"
     v-bind="to ? { to } : {}"
     class="inline-flex min-w-0 items-center"
-    :class="[to && 'transition-opacity hover:opacity-90', badge && 'rounded-2xl bg-card px-3 py-2 shadow-sm ring-1 ring-border']"
+    :class="[to && 'transition-opacity hover:opacity-90', badge && 'rounded-xl bg-card px-3 py-2 shadow-sm ring-1 ring-border']"
     :aria-label="to ? 'PrefabIQ home' : undefined"
   >
     <span

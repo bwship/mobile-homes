@@ -35,15 +35,15 @@
             id="email"
             v-model="email"
             type="email"
-            class="pl-9"
-            placeholder="you@acme.com"
+            class="auth-input pl-10"
+            placeholder="you@company.com"
             autocomplete="email"
             required
           />
         </div>
       </div>
-      <div v-if="cleanError" class="text-sm text-destructive">{{ cleanError }}</div>
-      <Button type="submit" :loading="isLoading" loading-text="Sending..." class="w-full">
+      <div v-if="cleanError" class="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">{{ cleanError }}</div>
+      <Button type="submit" :loading="isLoading" loading-text="Sending..." class="auth-submit">
         Send reset link
       </Button>
       <p class="auth-footer-text">

@@ -21,7 +21,7 @@
             id="password"
             v-model="password"
             :type="showPassword ? 'text' : 'password'"
-            class="pl-9 pr-10"
+            class="auth-input pl-10 pr-11"
             required
             autocomplete="new-password"
           />
@@ -41,8 +41,8 @@
           </button>
         </div>
       </div>
-      <div v-if="error" class="text-sm text-destructive">{{ error }}</div>
-      <Button type="submit" class="w-full" :loading="loading" loading-text="Saving…">
+      <div v-if="error" class="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">{{ error }}</div>
+      <Button type="submit" class="auth-submit" :loading="loading" loading-text="Saving…">
         Update password
       </Button>
       <p class="auth-footer-text">

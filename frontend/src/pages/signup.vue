@@ -1,11 +1,11 @@
 <template>
-  <AuthPanel title="Sign Up" subtitle="Create your PrefabIQ account">
-    <form class="space-y-3" @submit.prevent="handleSubmit">
-      <div class="space-y-2">
-        <label for="name" class="auth-field-label mb-0">Full Name</label>
+  <AuthPanel title="Create account" subtitle="Join PrefabIQ to browse, save, and list homes">
+    <form class="space-y-3.5" @submit.prevent="handleSubmit">
+      <div class="space-y-1.5">
+        <label for="name" class="auth-field-label mb-0">Full name</label>
         <div class="relative">
           <svg
-            class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -21,7 +21,7 @@
             id="name"
             v-model="name"
             type="text"
-            class="pl-9"
+            class="auth-input pl-10"
             placeholder="Jane Doe"
             autocomplete="name"
             required
@@ -29,11 +29,11 @@
         </div>
       </div>
 
-      <div class="space-y-2">
+      <div class="space-y-1.5">
         <label for="email" class="auth-field-label mb-0">Email</label>
         <div class="relative">
           <svg
-            class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -49,19 +49,19 @@
             id="email"
             v-model="email"
             type="email"
-            class="pl-9"
-            placeholder="you@acme.com"
+            class="auth-input pl-10"
+            placeholder="you@company.com"
             autocomplete="email"
             required
           />
         </div>
       </div>
 
-      <div class="space-y-2">
+      <div class="space-y-1.5">
         <label for="password" class="auth-field-label mb-0">Password</label>
         <div class="relative">
           <svg
-            class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -77,14 +77,14 @@
             id="password"
             v-model="password"
             :type="showPassword ? 'text' : 'password'"
-            class="pl-9 pr-10"
+            class="auth-input pl-10 pr-11"
             placeholder="••••••••"
             autocomplete="new-password"
             required
           />
           <button
             type="button"
-            class="absolute right-0 top-0 inline-flex h-full items-center px-3 text-muted-foreground hover:text-foreground"
+            class="absolute right-0 top-0 inline-flex h-full items-center px-3.5 text-muted-foreground hover:text-foreground"
             :aria-label="showPassword ? 'Hide password' : 'Show password'"
             @click="showPassword = !showPassword"
           >
@@ -99,19 +99,19 @@
         </div>
       </div>
 
-      <div class="space-y-2">
-        <label class="auth-field-label mb-0">I want to sign up as a:</label>
+      <div class="space-y-1.5">
+        <label class="auth-field-label mb-0">I want to sign up as a</label>
         <RoleSelector v-model="role" />
       </div>
 
-      <div v-if="role === 'SELLER'" class="space-y-3 rounded-xl border border-border/60 bg-muted/40 p-3">
-        <div class="space-y-2">
+      <div v-if="role === 'SELLER'" class="space-y-3 rounded-xl border border-border bg-muted/40 p-3.5">
+        <div class="space-y-1.5">
           <label for="organizationName" class="auth-field-label mb-0">
-            Company Name <span class="text-destructive">*</span>
+            Company name <span class="text-destructive">*</span>
           </label>
           <div class="relative">
             <svg
-              class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+              class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -127,39 +127,42 @@
               id="organizationName"
               v-model="organizationName"
               type="text"
-              class="pl-9"
-              placeholder="Acme Inc."
+              class="auth-input pl-10"
+              placeholder="Sunshine Mobile Homes"
               required
             />
           </div>
         </div>
-        <div class="space-y-2">
+        <div class="space-y-1.5">
           <label for="organizationUrl" class="auth-field-label mb-0">Company URL (optional)</label>
           <Input
             id="organizationUrl"
             v-model="organizationUrl"
             type="text"
+            class="auth-input"
             autocomplete="url"
-            placeholder="https://acme.com"
+            placeholder="https://example.com"
           />
         </div>
       </div>
 
-      <div v-if="cleanError" class="text-sm text-destructive">{{ cleanError }}</div>
+      <div v-if="cleanError" class="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
+        {{ cleanError }}
+      </div>
 
       <Button
         type="submit"
         :loading="authStore.isLoading"
         loading-text="Creating account..."
         :disabled="!role || (role === 'SELLER' && !organizationName.trim())"
-        class="w-full"
+        class="auth-submit"
       >
-        Sign Up
+        Create account
       </Button>
 
       <p class="auth-footer-text">
         Already have an account?
-        <router-link to="/login" class="auth-link">Log In</router-link>
+        <router-link to="/login" class="auth-link">Log in</router-link>
       </p>
     </form>
   </AuthPanel>

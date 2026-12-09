@@ -1,11 +1,11 @@
 <template>
-  <AuthPanel title="Log In" subtitle="Welcome back to PrefabIQ">
+  <AuthPanel title="Log in" subtitle="Welcome back to PrefabIQ">
     <form class="space-y-4" @submit.prevent="handleSubmit">
-      <div class="space-y-2">
+      <div class="space-y-1.5">
         <label for="email" class="auth-field-label mb-0">Email</label>
         <div class="relative">
           <svg
-            class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -21,19 +21,19 @@
             id="email"
             v-model="email"
             type="email"
-            class="pl-9"
-            placeholder="you@acme.com"
+            class="auth-input pl-10"
+            placeholder="you@company.com"
             autocomplete="email"
             required
           />
         </div>
       </div>
 
-      <div class="space-y-2">
+      <div class="space-y-1.5">
         <label for="password" class="auth-field-label mb-0">Password</label>
         <div class="relative">
           <svg
-            class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -49,14 +49,14 @@
             id="password"
             v-model="password"
             :type="showPassword ? 'text' : 'password'"
-            class="pl-9 pr-10"
+            class="auth-input pl-10 pr-11"
             placeholder="••••••••"
             autocomplete="current-password"
             required
           />
           <button
             type="button"
-            class="absolute right-0 top-0 inline-flex h-full items-center px-3 text-muted-foreground hover:text-foreground"
+            class="absolute right-0 top-0 inline-flex h-full items-center px-3.5 text-muted-foreground hover:text-foreground"
             :aria-label="showPassword ? 'Hide password' : 'Show password'"
             @click="showPassword = !showPassword"
           >
@@ -70,21 +70,23 @@
           </button>
         </div>
         <div class="text-right">
-          <router-link to="/forgot-password" class="text-xs text-primary hover:underline">
+          <router-link to="/forgot-password" class="text-xs font-semibold text-primary hover:underline">
             Forgot password?
           </router-link>
         </div>
       </div>
 
-      <div v-if="cleanError" class="text-sm text-destructive">{{ cleanError }}</div>
+      <div v-if="cleanError" class="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
+        {{ cleanError }}
+      </div>
 
       <Button
         type="submit"
         :loading="authStore.isLoading"
         loading-text="Logging in..."
-        class="w-full"
+        class="auth-submit"
       >
-        Log In
+        Log in
       </Button>
 
       <p class="auth-footer-text">

@@ -1,6 +1,6 @@
 <template>
   <div class="container py-6 md:py-8">
-    <div v-if="loading" class="text-muted-foreground">Loading listing…</div>
+    <ListingDetailSkeleton v-if="loading" />
     <div v-else-if="!listing" class="py-16 text-center">
       <h1 class="mb-2 text-2xl font-semibold">Listing not found</h1>
       <router-link to="/search" class="text-primary hover:underline">Back to search</router-link>
@@ -209,6 +209,7 @@ import Card from '@/components/ui/Card.vue'
 import CardContent from '@/components/ui/CardContent.vue'
 import ListingMap from '@/components/listings/ListingMap.vue'
 import ListingModal from '@/components/listings/ListingModal.vue'
+import ListingDetailSkeleton from '@/components/listings/ListingDetailSkeleton.vue'
 
 const route = useRoute()
 const userStore = useUserStore()
