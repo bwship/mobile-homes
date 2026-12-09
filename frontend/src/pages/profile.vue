@@ -59,11 +59,51 @@
         </div>
         <div>
           <label class="mb-1.5 block text-sm font-medium">Email</label>
-          <Input :model-value="userStore.user.email" disabled class="opacity-70" />
+          <div class="relative">
+            <svg
+              class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+              />
+            </svg>
+            <Input :model-value="userStore.user.email" disabled class="pl-10 opacity-70" />
+          </div>
         </div>
         <div>
           <label class="mb-1.5 block text-sm font-medium">Phone</label>
-          <Input v-model="phone" type="tel" placeholder="Optional" />
+          <div class="relative">
+            <svg
+              class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
+              />
+            </svg>
+            <Input
+              :model-value="phone"
+              type="tel"
+              inputmode="tel"
+              autocomplete="tel"
+              placeholder="(555) 010-0100"
+              class="pl-10"
+              @update:model-value="phone = formatPhone(String($event))"
+            />
+          </div>
         </div>
         <div>
           <label class="mb-1.5 block text-sm font-medium">Role</label>
@@ -84,6 +124,7 @@
 import { computed, ref, watch } from 'vue'
 import { convex } from '@/lib/convex'
 import { api } from '@/lib/convex-generated'
+import { formatPhone } from '@/lib/utils'
 import { useUserStore } from '@/stores/user'
 import Input from '@/components/ui/Input.vue'
 import Button from '@/components/ui/Button.vue'
@@ -91,7 +132,7 @@ import Button from '@/components/ui/Button.vue'
 const userStore = useUserStore()
 
 const name = ref(userStore.user?.name ?? '')
-const phone = ref(userStore.user?.phone ?? '')
+const phone = ref(formatPhone(userStore.user?.phone ?? ''))
 const saving = ref(false)
 const uploading = ref(false)
 const message = ref('')
@@ -105,7 +146,7 @@ watch(
   (u) => {
     if (!u) return
     name.value = u.name
-    phone.value = u.phone ?? ''
+    phone.value = formatPhone(u.phone ?? '')
   },
 )
 
