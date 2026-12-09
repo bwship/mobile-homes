@@ -1,5 +1,5 @@
 <template>
-  <div class="relative h-full w-full min-h-[320px]" :class="roundedClass">
+  <div ref="rootEl" class="relative h-full w-full min-h-[320px]" :class="roundedClass">
     <div ref="mapEl" class="absolute inset-0 bg-muted" :class="roundedClass" />
     <div
       v-if="mapReady"
@@ -28,6 +28,8 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 
+export type MapPinAnchor = { x: number; y: number }
+
 const props = withDefaults(
   defineProps<{
     listings: any[]
@@ -39,10 +41,14 @@ const props = withDefaults(
   { rounded: true },
 )
 
-const emit = defineEmits<{ select: [id: string] }>()
+const emit = defineEmits<{
+  select: [id: string]
+  anchor: [point: MapPinAnchor | null]
+}>()
 
 const roundedClass = computed(() => (props.rounded ? 'rounded-xl' : 'rounded-none'))
 
+const rootEl = ref<HTMLElement | null>(null)
 const mapEl = ref<HTMLElement | null>(null)
 const mapReady = ref(false)
 const mapType = ref<'hybrid' | 'roadmap'>('hybrid')
@@ -51,6 +57,10 @@ const GOOGLE_MAPS_API_KEY = (import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string 
 let map: google.maps.Map | null = null
 let markers: google.maps.Marker[] = []
 let markerById = new Map<string, google.maps.Marker>()
+let projectionOverlay: google.maps.OverlayView | null = null
+let idleListener: google.maps.MapsEventListener | null = null
+let boundsListener: google.maps.MapsEventListener | null = null
+let anchorFrame = 0
 
 function loadGoogleMapsScript(): Promise<void> {
   if (typeof google !== 'undefined' && google.maps) return Promise.resolve()
@@ -69,7 +79,6 @@ function loadGoogleMapsScript(): Promise<void> {
 }
 
 function pinIcon(selected: boolean): google.maps.Icon {
-  // PrefabIQ teal / emerald — high contrast on satellite.
   const fill = selected ? '%2310b981' : '%23004c54'
   const stroke = selected ? '%23ffffff' : '%23e8f3ef'
   const strokeWidth = selected ? 2.5 : 2
@@ -94,6 +103,35 @@ function setMapType(type: 'hybrid' | 'roadmap') {
   map?.setMapTypeId(type)
 }
 
+function publishAnchor() {
+  if (anchorFrame) cancelAnimationFrame(anchorFrame)
+  anchorFrame = requestAnimationFrame(() => {
+    anchorFrame = 0
+    if (!map || !props.selectedId || !projectionOverlay) {
+      emit('anchor', null)
+      return
+    }
+    const listing = props.listings.find((item) => item._id === props.selectedId)
+    if (listing?.lat == null || listing?.lng == null) {
+      emit('anchor', null)
+      return
+    }
+    const projection = projectionOverlay.getProjection()
+    if (!projection) {
+      emit('anchor', null)
+      return
+    }
+    const point = projection.fromLatLngToContainerPixel(
+      new google.maps.LatLng(listing.lat, listing.lng),
+    )
+    if (!point) {
+      emit('anchor', null)
+      return
+    }
+    emit('anchor', { x: point.x, y: point.y })
+  })
+}
+
 function applySelectionStyles() {
   for (const [id, marker] of markerById) {
     const selected = id === props.selectedId
@@ -106,6 +144,7 @@ function applySelectionStyles() {
       }, 700)
     }
   }
+  publishAnchor()
 }
 
 function syncMarkers() {
@@ -141,6 +180,8 @@ function syncMarkers() {
     })
     if (!bounds.isEmpty()) map.fitBounds(bounds, 48)
   }
+
+  publishAnchor()
 }
 
 onMounted(async () => {
@@ -159,12 +200,23 @@ onMounted(async () => {
         position: google.maps.ControlPosition.RIGHT_BOTTOM,
       },
     })
+
+    projectionOverlay = new google.maps.OverlayView()
+    projectionOverlay.onAdd = () => undefined
+    projectionOverlay.draw = () => publishAnchor()
+    projectionOverlay.onRemove = () => undefined
+    projectionOverlay.setMap(map)
+
+    idleListener = map.addListener('idle', publishAnchor)
+    boundsListener = map.addListener('bounds_changed', publishAnchor)
+
     mapReady.value = true
     syncMarkers()
   } catch (err) {
     console.error(err)
     if (mapEl.value) {
-      mapEl.value.innerHTML = '<div class="flex h-full items-center justify-center text-sm text-muted-foreground p-4 text-center">Add VITE_GOOGLE_MAPS_API_KEY to show the map.</div>'
+      mapEl.value.innerHTML =
+        '<div class="flex h-full items-center justify-center text-sm text-muted-foreground p-4 text-center">Add VITE_GOOGLE_MAPS_API_KEY to show the map.</div>'
     }
   }
 })
@@ -187,13 +239,20 @@ watch(
     if (selected?.lat != null && selected?.lng != null) {
       map.panTo({ lat: selected.lat, lng: selected.lng })
     }
+    if (!props.selectedId) emit('anchor', null)
   },
 )
 
 onUnmounted(() => {
+  if (anchorFrame) cancelAnimationFrame(anchorFrame)
+  if (idleListener) google.maps.event.removeListener(idleListener)
+  if (boundsListener) google.maps.event.removeListener(boundsListener)
+  projectionOverlay?.setMap(null)
+  projectionOverlay = null
   markers.forEach((m) => m.setMap(null))
   markers = []
   markerById.clear()
   map = null
+  emit('anchor', null)
 })
 </script>

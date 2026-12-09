@@ -94,19 +94,51 @@
     </div>
 
     <div class="relative min-h-0 flex-1">
-      <div v-show="view === 'map'" class="absolute inset-0">
+      <div v-show="view === 'map'" ref="mapFrameEl" class="absolute inset-0">
         <ListingMap
           class="h-full min-h-[420px]"
           :listings="sortedListings"
           :selected-id="selectedId"
           :rounded="false"
           @select="onMapSelect"
+          @anchor="onMapAnchor"
         />
+
+        <!-- Mobile: docked above bottom nav -->
         <div
           v-if="selectedListing"
-          class="pointer-events-none absolute bottom-[calc(5.75rem+env(safe-area-inset-bottom,0px))] left-4 right-4 z-10 max-w-sm md:left-6 lg:bottom-4"
+          class="pointer-events-none absolute bottom-[calc(5.75rem+env(safe-area-inset-bottom,0px))] left-4 right-4 z-10 max-w-sm lg:hidden"
         >
           <div class="pointer-events-auto relative w-full rounded-2xl border border-white/30 bg-card shadow-[0_18px_50px_rgba(0,0,0,0.55)] ring-2 ring-primary/60 dark:border-white/20">
+            <button
+              type="button"
+              class="absolute -right-2 -top-2 z-20 inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-lg transition-colors hover:bg-muted"
+              aria-label="Close listing preview"
+              @click="clearMapSelection"
+            >
+              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.25">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+            <ListingCard
+              class="!w-full !max-w-none rounded-none border-0 shadow-none ring-0"
+              :listing="selectedListing"
+              :selected="true"
+              variant="carousel"
+              show-favorite
+              :favorited="favoriteIds.has(selectedListing._id)"
+              @favorite-change="onFavoriteChange"
+            />
+          </div>
+        </div>
+
+        <!-- Desktop: anchored near the selected pin -->
+        <div
+          v-if="selectedListing && pinAnchor"
+          class="pointer-events-none absolute z-10 hidden w-[320px] lg:block"
+          :style="desktopPinCardStyle"
+        >
+          <div class="pointer-events-auto relative w-full rounded-2xl border border-white/30 bg-card shadow-[0_18px_50px_rgba(0,0,0,0.45)] ring-2 ring-primary/60 dark:border-white/20">
             <button
               type="button"
               class="absolute -right-2 -top-2 z-20 inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-lg transition-colors hover:bg-muted"
@@ -377,7 +409,7 @@ import { useUserStore } from '@/stores/user'
 import Button from '@/components/ui/Button.vue'
 import Input from '@/components/ui/Input.vue'
 import ListingCard from '@/components/listings/ListingCard.vue'
-import ListingMap from '@/components/listings/ListingMap.vue'
+import ListingMap, { type MapPinAnchor } from '@/components/listings/ListingMap.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -386,6 +418,8 @@ const userStore = useUserStore()
 const listings = ref<any[]>([])
 const loading = ref(true)
 const selectedId = ref<string | null>(null)
+const pinAnchor = ref<MapPinAnchor | null>(null)
+const mapFrameEl = ref<HTMLElement | null>(null)
 const favoriteIds = ref(new Set<string>())
 const VIEW_STORAGE_KEY = 'mh-search-view'
 
@@ -653,9 +687,49 @@ function onMapSelect(id: string) {
   selectedId.value = id
 }
 
+function onMapAnchor(point: MapPinAnchor | null) {
+  pinAnchor.value = point
+}
+
 function clearMapSelection() {
   selectedId.value = null
+  pinAnchor.value = null
 }
+
+const DESKTOP_CARD_WIDTH = 320
+const DESKTOP_CARD_HEIGHT = 300
+const DESKTOP_CARD_GAP = 18
+
+const desktopPinCardStyle = computed(() => {
+  const anchor = pinAnchor.value
+  const frame = mapFrameEl.value
+  if (!anchor || !frame) return { left: '0px', top: '0px', visibility: 'hidden' as const }
+
+  const width = frame.clientWidth
+  const height = frame.clientHeight
+  const pad = 16
+
+  // Prefer above-right of the pin; flip if near edges.
+  let left = anchor.x + DESKTOP_CARD_GAP
+  let top = anchor.y - DESKTOP_CARD_HEIGHT - DESKTOP_CARD_GAP
+
+  if (left + DESKTOP_CARD_WIDTH > width - pad) {
+    left = anchor.x - DESKTOP_CARD_WIDTH - DESKTOP_CARD_GAP
+  }
+  if (left < pad) left = pad
+
+  if (top < pad) {
+    top = anchor.y + DESKTOP_CARD_GAP
+  }
+  if (top + DESKTOP_CARD_HEIGHT > height - pad) {
+    top = Math.max(pad, height - DESKTOP_CARD_HEIGHT - pad)
+  }
+
+  return {
+    left: `${Math.round(left)}px`,
+    top: `${Math.round(top)}px`,
+  }
+})
 
 function goListing(id: string) {
   void router.push(`/listings/${id}`)

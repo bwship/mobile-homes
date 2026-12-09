@@ -8,10 +8,10 @@
       />
     </transition>
 
-    <transition :name="isLgUp ? 'inbox-dock' : 'inbox-slide'">
+    <transition name="inbox-slide">
       <aside
         v-if="inbox.isOpen"
-        class="fixed inset-y-0 right-0 z-50 flex h-dvh w-full max-w-md flex-col overflow-hidden border-l border-border bg-card shadow-2xl lg:relative lg:inset-auto lg:z-auto lg:h-full lg:max-w-none lg:w-[380px] lg:shrink-0 lg:shadow-none"
+        class="fixed inset-y-0 right-0 z-50 flex h-dvh w-full max-w-md flex-col overflow-hidden border-l border-border bg-card shadow-2xl lg:top-[76px] lg:h-auto lg:max-w-[380px] lg:border-t lg:border-border"
       >
         <div class="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-border px-3">
           <div class="inline-flex items-center rounded-lg bg-muted/50 p-0.5">
@@ -432,16 +432,5 @@ onUnmounted(() => {
 .inbox-slide-enter-from,
 .inbox-slide-leave-to {
   transform: translateX(100%);
-}
-
-.inbox-dock-enter-active,
-.inbox-dock-leave-active {
-  transition: width 0.22s ease, opacity 0.18s ease;
-  overflow: hidden;
-}
-.inbox-dock-enter-from,
-.inbox-dock-leave-to {
-  width: 0 !important;
-  opacity: 0;
 }
 </style>
