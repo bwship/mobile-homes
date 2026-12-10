@@ -39,7 +39,8 @@ const userStore = useUserStore()
 function goCreate() {
   const orgId = userStore.user?.organizationId
   if (orgId && (userStore.isDealer || userStore.isAdmin || userStore.canAccessAdmin)) {
-    router.push(`/dealers/${orgId}?tab=listings`)
+    const q = userStore.canAccessAdmin ? `?organizationId=${orgId}` : ''
+    router.push(`/listings/new${q}`)
     return
   }
   if (userStore.user) {

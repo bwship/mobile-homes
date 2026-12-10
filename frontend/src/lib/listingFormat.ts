@@ -1,8 +1,10 @@
 import { formatCents } from './utils'
 
-export function formatListingPrice(cents: number, listingType: 'SALE' | 'RENT') {
+export function formatListingPrice(cents: number, listingType: 'SALE' | 'RENT' | 'RENT_TO_OWN') {
   const amount = `$${formatCents(cents)}`
-  return listingType === 'RENT' ? `${amount}/mo` : amount
+  if (listingType === 'RENT') return `${amount}/mo`
+  if (listingType === 'RENT_TO_OWN') return `${amount} · rent-to-own`
+  return amount
 }
 
 export function formatLotRent(cents?: number | null) {

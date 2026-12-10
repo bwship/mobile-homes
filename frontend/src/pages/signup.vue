@@ -135,14 +135,30 @@
         </div>
         <div class="space-y-1.5">
           <label for="organizationUrl" class="auth-field-label mb-0">Company URL (optional)</label>
-          <Input
-            id="organizationUrl"
-            v-model="organizationUrl"
-            type="text"
-            class="auth-input"
-            autocomplete="url"
-            placeholder="https://example.com"
-          />
+          <div class="relative">
+            <svg
+              class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"
+              />
+            </svg>
+            <Input
+              id="organizationUrl"
+              v-model="organizationUrl"
+              type="text"
+              class="auth-input pl-10"
+              autocomplete="url"
+              placeholder="https://example.com"
+            />
+          </div>
         </div>
       </div>
 

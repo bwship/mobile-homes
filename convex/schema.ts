@@ -1,5 +1,6 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
+import { listingAssetType, listingDetailsValidator, listingType } from "./listingValidators";
 
 export default defineSchema({
   user: defineTable({
@@ -76,9 +77,30 @@ export default defineSchema({
     createdBy: v.id("user"),
     title: v.string(),
     description: v.optional(v.string()),
-    listingType: v.union(v.literal("SALE"), v.literal("RENT")),
+    listingType,
     /** Missing / undefined treated as MOBILE_HOME for older listings. */
-    assetType: v.optional(v.union(v.literal("MOBILE_HOME"), v.literal("TINY_HOUSE"))),
+    assetType: v.optional(listingAssetType),
+    condition: v.optional(v.string()),
+    propertyScope: v.optional(v.string()),
+    inventoryType: v.optional(v.string()),
+    sellerRole: v.optional(v.string()),
+    modelNumber: v.optional(v.string()),
+    sections: v.optional(v.string()),
+    ceilingHeight: v.optional(v.string()),
+    stories: v.optional(v.string()),
+    titleStatus: v.optional(v.string()),
+    warrantyStatus: v.optional(v.string()),
+    priceScope: v.optional(v.string()),
+    depositCents: v.optional(v.number()),
+    readyDate: v.optional(v.string()),
+    negotiable: v.optional(v.boolean()),
+    photoClassification: v.optional(v.string()),
+    matterportUrl: v.optional(v.string()),
+    videoUrl: v.optional(v.string()),
+    financingOptions: v.optional(v.array(v.string())),
+    enabledActions: v.optional(v.array(v.string())),
+    priceIncludes: v.optional(v.array(v.string())),
+    details: v.optional(listingDetailsValidator),
     status: v.union(
       v.literal("PENDING"),
       v.literal("APPROVED"),
@@ -119,6 +141,14 @@ export default defineSchema({
     listingId: v.id("listing"),
     storageId: v.id("_storage"),
     sortOrder: v.number(),
+    createdAt: v.number(),
+  }).index("by_listing", ["listingId"]),
+
+  listing_document: defineTable({
+    listingId: v.id("listing"),
+    storageId: v.id("_storage"),
+    fileName: v.string(),
+    kind: v.union(v.literal("floorplan"), v.literal("spec"), v.literal("other")),
     createdAt: v.number(),
   }).index("by_listing", ["listingId"]),
 

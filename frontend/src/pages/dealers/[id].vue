@@ -726,14 +726,6 @@
         </div>
       </div>
 
-      <ListingModal
-        :open="modalOpen"
-        :user-email="userStore.adminApiEmail || userStore.user?.email || ''"
-        :organization-id="orgId"
-        :listing="editingListing"
-        @close="modalOpen = false"
-        @saved="onListingSaved"
-      />
     </div>
   </div>
 </template>
@@ -750,7 +742,6 @@ import Button from '@/components/ui/Button.vue'
 import Input from '@/components/ui/Input.vue'
 import ListingCard from '@/components/listings/ListingCard.vue'
 import ClosedDealCard from '@/components/listings/ClosedDealCard.vue'
-import ListingModal from '@/components/listings/ListingModal.vue'
 
 type MainTab = 'about' | 'deals' | 'listings' | 'team' | 'insights'
 type ListingFilter = 'APPROVED' | 'PENDING' | 'ARCHIVED'
@@ -765,8 +756,6 @@ const team = ref<any>(null)
 const insights = ref<any>(null)
 const loading = ref(true)
 const listingFilter = ref<ListingFilter>('APPROVED')
-const modalOpen = ref(false)
-const editingListing = ref<any | null>(null)
 const approving = ref(false)
 
 const editOpen = ref(false)
@@ -1093,13 +1082,12 @@ async function loadInsights() {
 }
 
 function openCreate() {
-  editingListing.value = null
-  modalOpen.value = true
+  const q = userStore.canAccessAdmin && orgId.value ? `?organizationId=${orgId.value}` : ''
+  void router.push(`/listings/new${q}`)
 }
 
 function editListing(listing: any) {
-  editingListing.value = listing
-  modalOpen.value = true
+  void router.push(`/listings/${listing._id}`)
 }
 
 async function onListingSaved() {

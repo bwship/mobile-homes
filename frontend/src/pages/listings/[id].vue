@@ -108,7 +108,13 @@
                 class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold"
                 :class="listing.listingType === 'RENT' ? 'bg-blue-600 text-white' : 'bg-primary text-white'"
               >
-                {{ listing.listingType === 'RENT' ? 'For Rent' : 'For Sale' }}
+                {{
+                  listing.listingType === 'RENT'
+                    ? 'For Rent'
+                    : listing.listingType === 'RENT_TO_OWN'
+                      ? 'Rent to own'
+                      : 'For Sale'
+                }}
               </span>
             </div>
 
@@ -145,7 +151,7 @@
                   type="button"
                   class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border text-primary transition-colors hover:bg-primary/10"
                   aria-label="Edit listing"
-                  @click="editOpen = true"
+                  @click="openSectionEdit('identity')"
                 >
                   <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path
@@ -169,7 +175,7 @@
                 v-if="canManage"
                 type="button"
                 class="inline-flex h-10 items-center gap-1.5 rounded-full border border-border px-3 text-sm font-semibold text-primary md:hidden"
-                @click="editOpen = true"
+                @click="openSectionEdit('identity')"
               >
                 Edit
               </button>
@@ -191,6 +197,18 @@
               <div v-if="listing.yearBuilt" class="listing-detail-spec">
                 <p class="text-lg font-extrabold leading-none">{{ listing.yearBuilt }}</p>
                 <p class="mt-1 text-xs text-muted-foreground">Built</p>
+              </div>
+              <div v-if="listing.widthFeet && listing.lengthFeet" class="listing-detail-spec">
+                <p class="text-lg font-extrabold leading-none">{{ listing.widthFeet }}×{{ listing.lengthFeet }}</p>
+                <p class="mt-1 text-xs text-muted-foreground">Ft</p>
+              </div>
+              <div v-if="listing.sections" class="listing-detail-spec">
+                <p class="text-lg font-extrabold leading-none">{{ listing.sections }}</p>
+                <p class="mt-1 text-xs text-muted-foreground">Sections</p>
+              </div>
+              <div v-if="listing.condition" class="listing-detail-spec">
+                <p class="text-base font-extrabold leading-none">{{ listing.condition }}</p>
+                <p class="mt-1 text-xs text-muted-foreground">Condition</p>
               </div>
             </div>
 
@@ -232,6 +250,11 @@
             </Card>
 
             <div class="space-y-3">
+              <p v-if="listing.propertyScope || listing.assetType" class="text-sm text-muted-foreground">
+                <span v-if="listing.propertyScope">{{ listing.propertyScope }}</span>
+                <span v-if="listing.propertyScope && listing.assetType"> · </span>
+                <span v-if="listing.assetType">{{ assetTypeLabel(listing.assetType) }}</span>
+              </p>
               <p v-if="listing.communityName" class="text-sm text-muted-foreground">
                 Community: {{ listing.communityName }}
               </p>
@@ -240,6 +263,21 @@
                   {{ listing.description || 'Contact the dealer for more details about this home.' }}
                 </p>
               </div>
+            </div>
+
+            <ListingDetailSections
+              :listing="listing"
+              :can-manage="canManage"
+              @edit="openSectionEdit"
+            />
+
+            <div v-if="canManage" class="flex flex-wrap gap-2">
+              <router-link
+                :to="`/listings/${listing._id}/studio`"
+                class="text-sm font-semibold text-primary hover:underline"
+              >
+                Open full Listing Studio
+              </router-link>
             </div>
 
             <div class="h-56 overflow-hidden rounded-xl md:h-64">
@@ -333,13 +371,13 @@
     </div>
   </div>
 
-  <ListingModal
-    v-if="userStore.user?.email"
-    :open="editOpen"
-    :user-email="userStore.adminApiEmail || userStore.user.email"
-    :organization-id="listing?.organizationId"
+  <ListingSectionEditor
+    v-if="userStore.user?.email && listing"
+    :open="sectionEditOpen"
+    :section="editingSection"
     :listing="listing"
-    @close="editOpen = false"
+    :user-email="userStore.adminApiEmail || userStore.user.email"
+    @close="sectionEditOpen = false"
     @saved="onListingSaved"
   />
 </template>
@@ -359,8 +397,11 @@ import Button from '@/components/ui/Button.vue'
 import Card from '@/components/ui/Card.vue'
 import CardContent from '@/components/ui/CardContent.vue'
 import ListingMap from '@/components/listings/ListingMap.vue'
-import ListingModal from '@/components/listings/ListingModal.vue'
 import ListingDetailSkeleton from '@/components/listings/ListingDetailSkeleton.vue'
+import ListingDetailSections from '@/components/listings/ListingDetailSections.vue'
+import ListingSectionEditor from '@/components/listings/ListingSectionEditor.vue'
+import { assetTypeLabel } from '@/lib/listingStudioOptions'
+import type { StudioStepId } from '@/lib/listingStudioOptions'
 
 const route = useRoute()
 const router = useRouter()
@@ -375,7 +416,8 @@ const loading = ref(true)
 const activeImage = ref(0)
 const favorited = ref(false)
 const canManage = ref(false)
-const editOpen = ref(false)
+const sectionEditOpen = ref(false)
+const editingSection = ref<StudioStepId | null>(null)
 const inquiryLoading = ref(false)
 const inquirySent = ref(false)
 const inquiryError = ref<string | null>(null)
@@ -385,14 +427,16 @@ const messageInput = ref<HTMLTextAreaElement | null>(null)
 const heroImage = computed(() => listing.value?.images?.[activeImage.value]?.url ?? null)
 const lotRent = computed(() => formatLotRent(listing.value?.lotRentCents))
 
-const detailActions = [
-  'Schedule tour',
-  'Request quote',
-  'Make offer',
-  'Make deposit',
-  'Get financing',
-  'Get insurance',
-]
+const detailActions = computed(() => {
+  const enabled = listing.value?.enabledActions
+  if (Array.isArray(enabled) && enabled.length) return enabled
+  return ['Schedule tour', 'Request quote', 'Make offer', 'Request information']
+})
+
+function openSectionEdit(section: StudioStepId) {
+  editingSection.value = section
+  sectionEditOpen.value = true
+}
 
 function goBack() {
   if (window.history.length > 1) {

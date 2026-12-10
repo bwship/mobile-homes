@@ -3,6 +3,177 @@ import { mutation, query } from "./_generated/server";
 import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { getOrganizationOwner, getUserByEmailDoc, isUserAdmin, canManageOrganization } from "./helpers";
+import {
+  listingAssetType,
+  listingDetailsValidator,
+  listingSectionValidator,
+  listingType,
+} from "./listingValidators";
+
+const listingTopLevelPatch = {
+  title: v.optional(v.string()),
+  description: v.optional(v.string()),
+  listingType: v.optional(listingType),
+  assetType: v.optional(listingAssetType),
+  priceCents: v.optional(v.number()),
+  lotRentCents: v.optional(v.number()),
+  beds: v.optional(v.number()),
+  baths: v.optional(v.number()),
+  sqft: v.optional(v.number()),
+  yearBuilt: v.optional(v.number()),
+  manufacturer: v.optional(v.string()),
+  model: v.optional(v.string()),
+  modelNumber: v.optional(v.string()),
+  widthFeet: v.optional(v.number()),
+  lengthFeet: v.optional(v.number()),
+  address1: v.optional(v.string()),
+  city: v.optional(v.string()),
+  state: v.optional(v.string()),
+  zip: v.optional(v.string()),
+  lat: v.optional(v.number()),
+  lng: v.optional(v.number()),
+  communityName: v.optional(v.string()),
+  condition: v.optional(v.string()),
+  propertyScope: v.optional(v.string()),
+  inventoryType: v.optional(v.string()),
+  sellerRole: v.optional(v.string()),
+  sections: v.optional(v.string()),
+  ceilingHeight: v.optional(v.string()),
+  stories: v.optional(v.string()),
+  titleStatus: v.optional(v.string()),
+  warrantyStatus: v.optional(v.string()),
+  priceScope: v.optional(v.string()),
+  depositCents: v.optional(v.number()),
+  readyDate: v.optional(v.string()),
+  negotiable: v.optional(v.boolean()),
+  photoClassification: v.optional(v.string()),
+  matterportUrl: v.optional(v.string()),
+  videoUrl: v.optional(v.string()),
+  financingOptions: v.optional(v.array(v.string())),
+  enabledActions: v.optional(v.array(v.string())),
+  priceIncludes: v.optional(v.array(v.string())),
+  details: v.optional(listingDetailsValidator),
+};
+
+function stripPrivateFromDetails(details: Record<string, unknown> | undefined) {
+  if (!details) return undefined;
+  const { serialNumber, hudLabel, ...publicDetails } = details;
+  return publicDetails;
+}
+
+function stripPrivateListingFields(listing: Record<string, unknown>, includePrivate: boolean) {
+  if (includePrivate) return listing;
+  return {
+    ...listing,
+    details: stripPrivateFromDetails(listing.details as Record<string, unknown> | undefined),
+  };
+}
+
+async function attachDocuments(ctx: any, listing: any) {
+  const docs = await ctx.db
+    .query("listing_document")
+    .withIndex("by_listing", (q: any) => q.eq("listingId", listing._id))
+    .collect();
+  docs.sort((a: any, b: any) => a.createdAt - b.createdAt);
+  const withUrls = await Promise.all(
+    docs.map(async (doc: any) => ({
+      ...doc,
+      url: await ctx.storage.getUrl(doc.storageId),
+    })),
+  );
+  return { ...listing, documents: withUrls };
+}
+
+async function enrichListing(
+  ctx: any,
+  listing: any,
+  opts: { includePrivateDetails?: boolean } = {},
+) {
+  const withImages = await attachImages(ctx, listing);
+  const withDocs = await attachDocuments(ctx, withImages);
+  return stripPrivateListingFields(withDocs, !!opts.includePrivateDetails);
+}
+
+function mergeListingDetails(
+  existing: Record<string, unknown> | undefined,
+  patch: Record<string, unknown> | undefined,
+) {
+  if (!patch) return existing;
+  return { ...(existing ?? {}), ...patch };
+}
+
+const TOP_LEVEL_STRING_FIELDS = [
+  "title",
+  "description",
+  "manufacturer",
+  "model",
+  "modelNumber",
+  "address1",
+  "city",
+  "zip",
+  "communityName",
+  "condition",
+  "propertyScope",
+  "inventoryType",
+  "sellerRole",
+  "sections",
+  "ceilingHeight",
+  "stories",
+  "titleStatus",
+  "warrantyStatus",
+  "priceScope",
+  "readyDate",
+  "photoClassification",
+  "matterportUrl",
+  "videoUrl",
+] as const;
+
+function applyListingPatch(
+  patch: Record<string, unknown>,
+  args: Record<string, unknown>,
+  opts?: { trimState?: boolean },
+) {
+  const scalarFields = [
+    "listingType",
+    "assetType",
+    "priceCents",
+    "lotRentCents",
+    "beds",
+    "baths",
+    "sqft",
+    "yearBuilt",
+    "widthFeet",
+    "lengthFeet",
+    "lat",
+    "lng",
+    "depositCents",
+    "negotiable",
+    "financingOptions",
+    "enabledActions",
+    "priceIncludes",
+  ] as const;
+
+  for (const field of scalarFields) {
+    const val = args[field];
+    if (val !== undefined) patch[field] = val;
+  }
+
+  for (const field of TOP_LEVEL_STRING_FIELDS) {
+    const val = args[field];
+    if (val !== undefined) {
+      patch[field] = typeof val === "string" ? val.trim() : val;
+    }
+  }
+
+  if (args.state !== undefined) {
+    const st = String(args.state).trim().toUpperCase();
+    patch.state = opts?.trimState !== false ? st : args.state;
+  }
+
+  if (args.details !== undefined) {
+    patch.details = args.details;
+  }
+}
 
 async function requireListingManager(
   ctx: any,
@@ -200,8 +371,8 @@ export const getTrendingThisWeek = query({
 
 export const getPublicListings = query({
   args: {
-    listingType: v.optional(v.union(v.literal("SALE"), v.literal("RENT"))),
-    assetType: v.optional(v.union(v.literal("MOBILE_HOME"), v.literal("TINY_HOUSE"))),
+    listingType: v.optional(listingType),
+    assetType: v.optional(listingAssetType),
     state: v.optional(v.string()),
     minPrice: v.optional(v.number()),
     maxPrice: v.optional(v.number()),
@@ -230,9 +401,9 @@ export const getPublicListings = query({
       if (!org || org.type !== "SELLER") continue;
       const owner = await getOrganizationOwner(ctx, listing.organizationId);
       if (!owner?.isApproved) continue;
-      const withImages = await attachImages(ctx, listing);
+      const enrichedRow = await enrichListing(ctx, listing, { includePrivateDetails: false });
       enriched.push({
-        ...(await attachOrgSummary(ctx, withImages)),
+        ...(await attachOrgSummary(ctx, enrichedRow)),
         assetType: resolveAssetType(listing),
       });
     }
@@ -269,15 +440,30 @@ export const getPublicListing = query({
     // Public visitors still require an approved dealer; admins/managers can preview drafts.
     if (!canPreviewPrivate && !owner?.isApproved) return null;
 
-    const withImages = await attachImages(ctx, listing);
-    const withOrg = await attachOrgSummary(ctx, withImages);
+    const enriched = await enrichListing(ctx, listing, {
+      includePrivateDetails: canPreviewPrivate,
+    });
+    const withOrg = await attachOrgSummary(ctx, enriched);
     return {
       ...withOrg,
       organization: org,
       sellerEmail: owner?.email ?? null,
       sellerPhone: org.phone,
       previewOnly: !isPublicStatus,
+      canManage: canPreviewPrivate,
     };
+  },
+});
+
+export const getListingForStudio = query({
+  args: {
+    userEmail: v.string(),
+    listingId: v.id("listing"),
+  },
+  handler: async (ctx, args) => {
+    const { listing } = await requireListingManager(ctx, args.userEmail, args.listingId);
+    const enriched = await enrichListing(ctx, listing, { includePrivateDetails: true });
+    return await attachOrgSummary(ctx, enriched);
   },
 });
 
@@ -309,7 +495,9 @@ export const getOrganizationListings = query({
     visible.sort((a, b) => b.updatedAt - a.updatedAt);
     const enriched = [];
     for (const listing of visible) {
-      enriched.push(await attachImages(ctx, listing));
+      enriched.push(
+        await enrichListing(ctx, listing, { includePrivateDetails: canSeePrivate }),
+      );
     }
     return enriched;
   },
@@ -341,10 +529,12 @@ export const createListing = mutation({
     userEmail: v.string(),
     /** Admins may create a listing for another dealer org. */
     organizationId: v.optional(v.id("organization")),
+    /** When true, placeholder address/geo is allowed until the land step is saved. */
+    draft: v.optional(v.boolean()),
     title: v.string(),
     description: v.optional(v.string()),
-    listingType: v.union(v.literal("SALE"), v.literal("RENT")),
-    assetType: v.optional(v.union(v.literal("MOBILE_HOME"), v.literal("TINY_HOUSE"))),
+    listingType: listingType,
+    assetType: v.optional(listingAssetType),
     priceCents: v.number(),
     lotRentCents: v.optional(v.number()),
     beds: v.optional(v.number()),
@@ -353,15 +543,36 @@ export const createListing = mutation({
     yearBuilt: v.optional(v.number()),
     manufacturer: v.optional(v.string()),
     model: v.optional(v.string()),
+    modelNumber: v.optional(v.string()),
     widthFeet: v.optional(v.number()),
     lengthFeet: v.optional(v.number()),
-    address1: v.string(),
-    city: v.string(),
-    state: v.string(),
-    zip: v.string(),
-    lat: v.number(),
-    lng: v.number(),
+    address1: v.optional(v.string()),
+    city: v.optional(v.string()),
+    state: v.optional(v.string()),
+    zip: v.optional(v.string()),
+    lat: v.optional(v.number()),
+    lng: v.optional(v.number()),
     communityName: v.optional(v.string()),
+    condition: v.optional(v.string()),
+    propertyScope: v.optional(v.string()),
+    inventoryType: v.optional(v.string()),
+    sellerRole: v.optional(v.string()),
+    sections: v.optional(v.string()),
+    ceilingHeight: v.optional(v.string()),
+    stories: v.optional(v.string()),
+    titleStatus: v.optional(v.string()),
+    warrantyStatus: v.optional(v.string()),
+    priceScope: v.optional(v.string()),
+    depositCents: v.optional(v.number()),
+    readyDate: v.optional(v.string()),
+    negotiable: v.optional(v.boolean()),
+    photoClassification: v.optional(v.string()),
+    matterportUrl: v.optional(v.string()),
+    videoUrl: v.optional(v.string()),
+    financingOptions: v.optional(v.array(v.string())),
+    enabledActions: v.optional(v.array(v.string())),
+    priceIncludes: v.optional(v.array(v.string())),
+    details: v.optional(listingDetailsValidator),
   },
   handler: async (ctx, args) => {
     const user = await getUserByEmailDoc(ctx, args.userEmail);
@@ -384,8 +595,17 @@ export const createListing = mutation({
       throw new Error("Dealer account pending approval");
     }
 
+    const draft = args.draft === true;
+    const address1 = (args.address1?.trim() || (draft ? "Address pending" : "")).trim();
+    const city = (args.city?.trim() || (draft ? "Pending" : "")).trim();
+    const state = (args.state?.trim().toUpperCase() || (draft ? "XX" : "")).trim();
+    const zip = (args.zip?.trim() || (draft ? "00000" : "")).trim();
+    if (!draft && (!address1 || !city || !state || !zip)) {
+      throw new Error("Complete address is required");
+    }
+
     const now = Date.now();
-    const listingId = await ctx.db.insert("listing", {
+    const row: Record<string, unknown> = {
       organizationId,
       createdBy: user._id,
       title: args.title.trim(),
@@ -394,26 +614,19 @@ export const createListing = mutation({
       assetType: args.assetType ?? "MOBILE_HOME",
       status: "PENDING",
       priceCents: args.priceCents,
-      lotRentCents: args.lotRentCents,
-      beds: args.beds,
-      baths: args.baths,
-      sqft: args.sqft,
-      yearBuilt: args.yearBuilt,
-      manufacturer: args.manufacturer?.trim(),
-      model: args.model?.trim(),
-      widthFeet: args.widthFeet,
-      lengthFeet: args.lengthFeet,
-      address1: args.address1.trim(),
-      city: args.city.trim(),
-      state: args.state.trim().toUpperCase(),
-      zip: args.zip.trim(),
-      lat: args.lat,
-      lng: args.lng,
-      communityName: args.communityName?.trim(),
+      address1,
+      city,
+      state,
+      zip,
+      lat: args.lat ?? 0,
+      lng: args.lng ?? 0,
       createdAt: now,
       updatedAt: now,
-    });
+    };
 
+    applyListingPatch(row, args as Record<string, unknown>);
+
+    const listingId = await ctx.db.insert("listing", row as any);
     return listingId;
   },
 });
@@ -422,27 +635,8 @@ export const updateListing = mutation({
   args: {
     userEmail: v.string(),
     listingId: v.id("listing"),
-    title: v.optional(v.string()),
-    description: v.optional(v.string()),
-    listingType: v.optional(v.union(v.literal("SALE"), v.literal("RENT"))),
-    assetType: v.optional(v.union(v.literal("MOBILE_HOME"), v.literal("TINY_HOUSE"))),
-    priceCents: v.optional(v.number()),
-    lotRentCents: v.optional(v.number()),
-    beds: v.optional(v.number()),
-    baths: v.optional(v.number()),
-    sqft: v.optional(v.number()),
-    yearBuilt: v.optional(v.number()),
-    manufacturer: v.optional(v.string()),
-    model: v.optional(v.string()),
-    widthFeet: v.optional(v.number()),
-    lengthFeet: v.optional(v.number()),
-    address1: v.optional(v.string()),
-    city: v.optional(v.string()),
-    state: v.optional(v.string()),
-    zip: v.optional(v.string()),
-    lat: v.optional(v.number()),
-    lng: v.optional(v.number()),
-    communityName: v.optional(v.string()),
+    ...listingTopLevelPatch,
+    detailsMerge: v.optional(v.boolean()),
     status: v.optional(
       v.union(
         v.literal("PENDING"),
@@ -461,34 +655,63 @@ export const updateListing = mutation({
     );
 
     const patch: Record<string, unknown> = { updatedAt: Date.now() };
-    const fields = [
-      "title", "description", "listingType", "assetType", "priceCents", "lotRentCents",
-      "beds", "baths", "sqft", "yearBuilt", "manufacturer", "model",
-      "widthFeet", "lengthFeet", "address1", "city", "state", "zip",
-      "lat", "lng", "communityName",
-    ] as const;
+    const { details, detailsMerge, status, userEmail: _e, listingId, ...rest } = args;
+    applyListingPatch(patch, rest as Record<string, unknown>);
 
-    for (const field of fields) {
-      const val = (args as any)[field];
-      if (val !== undefined) patch[field] = typeof val === "string" ? val.trim() : val;
+    if (details !== undefined) {
+      patch.details = detailsMerge
+        ? mergeListingDetails(listing.details as Record<string, unknown> | undefined, details as Record<string, unknown>)
+        : details;
     }
 
-    if (args.state !== undefined) patch.state = args.state.trim().toUpperCase();
-
-    if (args.status !== undefined) {
-      if (!isAdmin && args.status === "APPROVED") {
+    if (status !== undefined) {
+      if (!isAdmin && status === "APPROVED") {
         throw new Error("Only admins can approve listings");
       }
-      patch.status = args.status;
-      if (args.status === "SOLD") {
+      patch.status = status;
+      if (status === "SOLD") {
         patch.soldAt = Date.now();
       }
     } else if (!isAdmin && listing.status === "APPROVED") {
       patch.status = "PENDING";
     }
 
-    await ctx.db.patch(args.listingId, patch);
-    return args.listingId;
+    await ctx.db.patch(listingId, patch);
+    return listingId;
+  },
+});
+
+export const updateListingSection = mutation({
+  args: {
+    userEmail: v.string(),
+    listingId: v.id("listing"),
+    section: listingSectionValidator,
+    patch: v.object(listingTopLevelPatch),
+    detailsPatch: v.optional(listingDetailsValidator),
+  },
+  handler: async (ctx, args) => {
+    const { listing, isAdmin } = await requireListingManager(
+      ctx,
+      args.userEmail,
+      args.listingId,
+    );
+
+    const rowPatch: Record<string, unknown> = { updatedAt: Date.now() };
+    applyListingPatch(rowPatch, args.patch as Record<string, unknown>);
+
+    if (args.detailsPatch !== undefined) {
+      rowPatch.details = mergeListingDetails(
+        listing.details as Record<string, unknown> | undefined,
+        args.detailsPatch as Record<string, unknown>,
+      );
+    }
+
+    if (!isAdmin && listing.status === "APPROVED") {
+      rowPatch.status = "PENDING";
+    }
+
+    await ctx.db.patch(args.listingId, rowPatch);
+    return { listingId: args.listingId, section: args.section };
   },
 });
 
@@ -615,6 +838,54 @@ export const reorderListingImages = mutation({
       const image = await ctx.db.get(imageId);
       if (!image || image.listingId !== args.listingId) continue;
       await ctx.db.patch(imageId, { sortOrder: i });
+    }
+    return { success: true };
+  },
+});
+
+export const addListingDocument = mutation({
+  args: {
+    userEmail: v.string(),
+    listingId: v.id("listing"),
+    storageId: v.id("_storage"),
+    fileName: v.string(),
+    kind: v.union(v.literal("floorplan"), v.literal("spec"), v.literal("other")),
+  },
+  handler: async (ctx, args) => {
+    await requireListingManager(ctx, args.userEmail, args.listingId);
+    return await ctx.db.insert("listing_document", {
+      listingId: args.listingId,
+      storageId: args.storageId,
+      fileName: args.fileName.trim(),
+      kind: args.kind,
+      createdAt: Date.now(),
+    });
+  },
+});
+
+export const removeListingDocument = mutation({
+  args: {
+    userEmail: v.string(),
+    documentId: v.id("listing_document"),
+  },
+  handler: async (ctx, args) => {
+    const doc = await ctx.db.get(args.documentId);
+    if (!doc) throw new Error("Document not found");
+    await requireListingManager(ctx, args.userEmail, doc.listingId);
+    const siblings = await ctx.db
+      .query("listing_document")
+      .withIndex("by_listing", (q) => q.eq("listingId", doc.listingId))
+      .collect();
+    const stillUsed = siblings.some(
+      (s) => s._id !== doc._id && s.storageId === doc.storageId,
+    );
+    await ctx.db.delete(args.documentId);
+    if (!stillUsed) {
+      try {
+        await ctx.storage.delete(doc.storageId);
+      } catch {
+        // ignore
+      }
     }
     return { success: true };
   },

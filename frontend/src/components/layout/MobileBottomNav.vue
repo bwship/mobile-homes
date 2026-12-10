@@ -1,5 +1,6 @@
 <template>
   <nav
+    v-if="!hideOnStudio"
     class="mobile-bottom-nav relative z-40 shrink-0 border-t border-border bg-card lg:hidden"
     aria-label="Primary"
   >
@@ -106,4 +107,7 @@ const isFavorites = computed(() => route.path.startsWith('/favorites'))
 const isSearch = computed(() => route.path === '/search' || route.path.startsWith('/listings/'))
 const isAssetIq = computed(() => route.path.startsWith('/assetiq') || route.path.startsWith('/my-home'))
 const isMore = computed(() => route.path.startsWith('/more'))
+const hideOnStudio = computed(
+  () => route.path === '/listings/new' || /\/listings\/[^/]+\/studio$/.test(route.path),
+)
 </script>

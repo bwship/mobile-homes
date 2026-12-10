@@ -13,6 +13,7 @@ import type * as emails from "../emails.js";
 import type * as favorites from "../favorites.js";
 import type * as files from "../files.js";
 import type * as helpers from "../helpers.js";
+import type * as listingValidators from "../listingValidators.js";
 import type * as listings from "../listings.js";
 import type * as messages from "../messages.js";
 import type * as notifications from "../notifications.js";
@@ -35,6 +36,7 @@ declare const fullApi: ApiFromModules<{
   favorites: typeof favorites;
   files: typeof files;
   helpers: typeof helpers;
+  listingValidators: typeof listingValidators;
   listings: typeof listings;
   messages: typeof messages;
   notifications: typeof notifications;
