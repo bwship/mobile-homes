@@ -1,5 +1,6 @@
 <template>
-  <div>
+  <MobileExplore v-if="isMobile" />
+  <div v-else>
     <section class="hero-fold">
       <div class="relative z-[1] px-[7%] pb-[75px] pt-[85px] max-md:px-[5%] max-md:pb-12 max-md:pt-12">
         <p class="prefab-eyebrow">The Manufactured & Modular Housing Platform</p>
@@ -89,6 +90,10 @@ import { useUserStore } from '@/stores/user'
 import Card from '@/components/ui/Card.vue'
 import CardContent from '@/components/ui/CardContent.vue'
 import ListingCard from '@/components/listings/ListingCard.vue'
+import MobileExplore from '@/components/mobile/MobileExplore.vue'
+import { useIsMobile } from '@/composables/useIsMobile'
+
+const { isMobile } = useIsMobile()
 
 const router = useRouter()
 const userStore = useUserStore()

@@ -1,5 +1,44 @@
 <template>
-  <div class="assetiq-page">
+  <div v-if="isMobile" class="px-4 pb-24 pt-4 lg:hidden">
+    <div class="m-hero">
+      <small class="text-[11px] font-semibold uppercase tracking-wider text-primary-foreground/70">
+        Your digital home passport
+      </small>
+      <h1 class="mt-2 text-[26px] font-extrabold text-primary-foreground">
+        Asset<span class="text-[#10b981]">IQ</span>
+      </h1>
+      <p class="mt-2">Your home. Your records. Your future.</p>
+    </div>
+    <div v-if="!registered" class="py-10 text-center">
+      <h2 class="text-lg font-bold">Register your home</h2>
+      <p class="mt-2 text-sm text-muted-foreground">
+        Keep your home information together in one secure place.
+      </p>
+      <button type="button" class="m-btn-primary mt-4" @click="registered = true">+ Add my home</button>
+    </div>
+    <div v-else class="m-panel p-4 text-sm font-semibold">My home — passport draft</div>
+    <div class="mt-4 grid grid-cols-2 gap-2.5">
+      <button
+        v-for="tile in mobileTiles"
+        :key="tile.label"
+        type="button"
+        class="m-tile"
+        @click="setMobileTab(tile.tab)"
+      >
+        <strong class="text-sm">{{ tile.label }}</strong>
+      </button>
+    </div>
+    <div class="m-panel mt-4 p-4">
+      <strong>AssetIQ+</strong>
+      <p class="mt-1 text-xs text-muted-foreground">Premium homeowner tools · proposed membership</p>
+      <button type="button" class="m-btn-secondary mt-3" @click="previewNotice = 'AssetIQ+'">
+        Explore membership
+      </button>
+    </div>
+    <p v-if="previewNotice" class="m-notice">{{ previewNotice }} — preview only.</p>
+  </div>
+
+  <div class="assetiq-page" :class="isMobile && 'hidden lg:grid'">
     <aside class="assetiq-side">
       <div>
         <p class="prefab-eyebrow text-[hsl(var(--brand-iq))]">AssetIQ</p>
@@ -154,7 +193,10 @@
 import { computed, ref } from 'vue'
 import { useUserStore } from '@/stores/user'
 import Button from '@/components/ui/Button.vue'
+import { useIsMobile } from '@/composables/useIsMobile'
 
+const { isMobile } = useIsMobile()
+const registered = ref(false)
 const userStore = useUserStore()
 
 const tabs = [
@@ -208,4 +250,18 @@ const homeDetails = [
 const homeActions = ['Request insurance quote', 'Trade-in value', 'Sell my home', 'Share passport']
 const documents = ['Title', 'Data plate', 'Sales agreement', 'Permits', 'HUD labels']
 const valuePlaceholders = ['Estimated value', 'Equity position', 'Market trend']
+
+const mobileTiles: { label: string; tab: TabId }[] = [
+  { label: 'Home documents', tab: 'Documents' },
+  { label: 'Financing', tab: 'Financing' },
+  { label: 'Insurance', tab: 'Insurance' },
+  { label: 'Maintenance', tab: 'Overview' },
+  { label: 'Home value', tab: 'Value & equity' },
+  { label: 'Trade or sell', tab: 'Overview' },
+]
+
+function setMobileTab(id: TabId) {
+  tab.value = id
+  previewNotice.value = `Opened ${id}`
+}
 </script>

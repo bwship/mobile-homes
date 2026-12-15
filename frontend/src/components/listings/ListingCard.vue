@@ -1,5 +1,59 @@
 <template>
   <router-link
+    v-if="variant === 'mobile'"
+    :to="`/listings/${listing._id}`"
+    class="m-panel group block overflow-hidden"
+  >
+    <div class="relative h-[174px] bg-muted">
+      <img
+        v-if="listing.images?.[0]?.url"
+        :src="listing.images[0].url"
+        :alt="listing.title"
+        class="h-full w-full object-cover"
+      />
+      <span class="absolute left-2.5 top-2.5 rounded-md bg-card px-1.5 py-1 text-[10px] font-bold">
+        {{ assetLabel }}
+      </span>
+      <button
+        v-if="showFavorite"
+        type="button"
+        class="absolute right-2.5 top-2.5 inline-flex h-8 w-8 items-center justify-center rounded-full bg-card text-primary shadow-sm"
+        :aria-label="isFavorited ? 'Remove from favorites' : 'Save'"
+        @click.prevent.stop="onFavoriteClick"
+      >
+        <svg
+          class="h-4 w-4"
+          :class="isFavorited ? 'fill-primary' : 'fill-none'"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path d="M12 21 3 12c-6-8 4-12 9-5 5-7 15-3 9 5l-9 9z" />
+        </svg>
+      </button>
+    </div>
+    <div class="p-3">
+      <p class="text-2xl font-extrabold text-primary">
+        {{ formatListingPrice(listing.priceCents, listing.listingType) }}
+      </p>
+      <p class="mt-1 text-sm text-muted-foreground">
+        {{ bedsBathsLabel(listing.beds, listing.baths) }}
+        <span v-if="listing.sqft"> · {{ listing.sqft.toLocaleString() }} sqft</span>
+      </p>
+      <strong class="mt-1 block">{{ listing.title }}</strong>
+      <p class="text-xs text-muted-foreground">
+        {{ listing.city }}, {{ listing.state }}
+        <span v-if="listing.propertyScope"> · {{ listing.propertyScope }}</span>
+      </p>
+      <div class="mt-2 flex items-center justify-between text-xs">
+        <span class="text-muted-foreground">View home</span>
+        <span class="font-semibold text-primary">›</span>
+      </div>
+    </div>
+  </router-link>
+
+  <router-link
+    v-else
     :to="`/listings/${listing._id}`"
     class="group block overflow-hidden transition-all duration-300"
     :class="cardClass"
@@ -77,6 +131,7 @@
 import { computed, ref, watch } from 'vue'
 import { cn } from '@/lib/utils'
 import { formatListingPrice, bedsBathsLabel } from '@/lib/listingFormat'
+import { assetTypeLabel } from '@/lib/listingStudioOptions'
 import { convex } from '@/lib/convex'
 import { api } from '@/lib/convex-generated'
 import { useUserStore } from '@/stores/user'
@@ -87,7 +142,7 @@ const props = withDefaults(
   defineProps<{
     listing: any
     selected?: boolean
-    variant?: 'grid' | 'carousel'
+    variant?: 'grid' | 'carousel' | 'mobile'
     showFavorite?: boolean
     favorited?: boolean
   }>(),
@@ -134,6 +189,8 @@ const titleClass = computed(() => (props.variant === 'carousel' ? 'text-base' : 
 const priceClass = computed(() => (props.variant === 'carousel' ? 'text-base' : 'text-sm font-bold'))
 
 const isSold = computed(() => props.listing.status === 'SOLD')
+
+const assetLabel = computed(() => assetTypeLabel(props.listing.assetType) || 'Home')
 
 const badgeLabel = computed(() => {
   if (isSold.value) return 'Sold'

@@ -5,7 +5,39 @@
       <h1 class="mb-2 text-2xl font-semibold">Listing not found</h1>
       <router-link to="/search" class="text-primary hover:underline">Back to search</router-link>
     </div>
-    <div v-else>
+    <MobileListingDetail
+      v-if="listing"
+      :listing="listing"
+      :hero-image="heroImage"
+      :favorited="favorited"
+      :can-manage="canManage"
+      :actions="detailActions"
+      @back="goBack"
+      @toggle-favorite="toggleFavorite"
+      @action="onDetailAction"
+      @scroll-gallery="scrollToGallery"
+      @edit-section="openSectionEdit"
+    >
+      <template #message>
+        <h2 class="text-lg font-semibold">Message dealer</h2>
+        <form v-if="userStore.user" class="mt-3 space-y-3" @submit.prevent="submitMessage">
+          <textarea
+            v-model="messageBody"
+            rows="4"
+            required
+            class="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+          />
+          <p v-if="inquiryError" class="text-sm text-destructive">{{ inquiryError }}</p>
+          <p v-if="inquirySent" class="text-sm text-green-600">Message sent.</p>
+          <Button type="submit" class="w-full" :loading="inquiryLoading">Send message</Button>
+        </form>
+        <router-link v-else to="/login" class="mt-2 block">
+          <Button class="w-full" variant="outline">Log in to message</Button>
+        </router-link>
+      </template>
+    </MobileListingDetail>
+
+    <div v-if="listing" class="hidden lg:block">
       <div class="mb-4 hidden items-center justify-between gap-3 px-4 md:flex md:px-6 lg:px-0">
         <p class="text-[11px] leading-none text-muted-foreground">
           <router-link to="/" class="hover:text-foreground">Home</router-link>
@@ -400,6 +432,7 @@ import ListingMap from '@/components/listings/ListingMap.vue'
 import ListingDetailSkeleton from '@/components/listings/ListingDetailSkeleton.vue'
 import ListingDetailSections from '@/components/listings/ListingDetailSections.vue'
 import ListingSectionEditor from '@/components/listings/ListingSectionEditor.vue'
+import MobileListingDetail from '@/components/mobile/MobileListingDetail.vue'
 import { assetTypeLabel } from '@/lib/listingStudioOptions'
 import type { StudioStepId } from '@/lib/listingStudioOptions'
 
@@ -448,6 +481,11 @@ function goBack() {
 
 function scrollToMessage() {
   document.getElementById('listing-message')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  document.getElementById('listing-message-mobile')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+}
+
+function scrollToGallery() {
+  window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
 function onDetailAction(action: string) {

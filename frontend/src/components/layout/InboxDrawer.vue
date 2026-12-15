@@ -3,7 +3,7 @@
     <transition name="inbox-fade">
       <div
         v-if="inbox.isOpen"
-        class="fixed inset-0 z-40 bg-black/40 backdrop-blur-[1px] lg:hidden"
+        class="fixed inset-0 z-[65] bg-black/40 backdrop-blur-[1px] lg:z-40"
         @click="inbox.close()"
       />
     </transition>
@@ -11,7 +11,7 @@
     <transition name="inbox-slide">
       <aside
         v-if="inbox.isOpen"
-        class="fixed inset-y-0 right-0 z-50 flex h-dvh w-full max-w-md flex-col overflow-hidden border-l border-border bg-card shadow-2xl lg:top-[76px] lg:h-auto lg:max-w-[380px] lg:border-t lg:border-border"
+        class="fixed inset-y-0 right-0 z-[70] flex h-dvh w-full max-w-md flex-col overflow-hidden border-l border-border bg-card shadow-2xl pt-[env(safe-area-inset-top,0px)] lg:top-[76px] lg:z-50 lg:max-h-[calc(100dvh-76px)] lg:pt-0 lg:h-auto lg:max-w-[380px] lg:border-t lg:border-border"
       >
         <div class="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-border px-3">
           <div class="inline-flex items-center rounded-lg bg-muted/50 p-0.5">
@@ -58,13 +58,14 @@
           </div>
           <button
             type="button"
-            class="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            class="inline-flex h-9 shrink-0 items-center gap-1 rounded-md border border-border px-2.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted lg:h-8 lg:w-8 lg:border-0 lg:px-0 lg:text-muted-foreground"
             aria-label="Close"
             @click="closeInbox"
           >
-            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
+            <span class="lg:hidden">Close</span>
           </button>
         </div>
 

@@ -44,5 +44,9 @@ router.beforeEach((to) => {
     return { path: '/login', query: { redirect: to.fullPath } }
   }
 
+  if (to.path === '/more' || to.path.startsWith('/more/')) {
+    return { path: '/account', query: to.query, hash: to.hash }
+  }
+
   return true
 })

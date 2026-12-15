@@ -1,5 +1,6 @@
 <template>
-  <div class="relative flex min-h-[calc(100dvh-3.5rem)] flex-col">
+  <MobileExplore v-if="isMobile" />
+  <div v-else class="relative flex min-h-[calc(100dvh-3.5rem)] flex-col">
     <div class="shrink-0 border-b border-border/60 bg-background px-4 py-4 md:px-6">
       <form class="mx-auto flex w-full max-w-5xl flex-col gap-3 sm:flex-row sm:items-stretch" @submit.prevent="runSearch">
         <div class="search-gradient-border min-w-0 flex-1 rounded-xl p-[1.5px]">
@@ -410,6 +411,10 @@ import Button from '@/components/ui/Button.vue'
 import Input from '@/components/ui/Input.vue'
 import ListingCard from '@/components/listings/ListingCard.vue'
 import ListingMap, { type MapPinAnchor } from '@/components/listings/ListingMap.vue'
+import MobileExplore from '@/components/mobile/MobileExplore.vue'
+import { useIsMobile } from '@/composables/useIsMobile'
+
+const { isMobile } = useIsMobile()
 
 const route = useRoute()
 const router = useRouter()

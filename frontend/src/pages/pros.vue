@@ -1,5 +1,31 @@
 <template>
-  <div class="prefab-wrap">
+  <div v-if="isMobile" class="px-4 pb-24 pt-4">
+    <h1 class="text-2xl font-extrabold tracking-tight">Find the right expert.</h1>
+    <p class="mt-2 text-sm text-muted-foreground">
+      Connect with manufactured and modular housing professionals in your area.
+    </p>
+    <div class="m-search mt-4">
+      <svg class="h-4 w-4 shrink-0 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <circle cx="10" cy="10" r="6" />
+        <path stroke-linecap="round" d="m15 15 6 6" />
+      </svg>
+      <input v-model="location" placeholder="Search by city, ZIP or name" />
+    </div>
+    <h2 class="mt-6 text-lg font-bold">Browse professionals</h2>
+    <div class="mt-3">
+      <ProCategoryTiles @select="onProTile" />
+    </div>
+    <div v-if="category" class="m-panel mt-4 p-4">
+      <h3 class="font-bold">{{ category }}</h3>
+      <p class="mt-1 text-sm text-muted-foreground">{{ filtered.length }} sample matches</p>
+      <div v-for="pro in organic.slice(0, 4)" :key="pro[0]" class="mt-3 border-t border-border pt-3 text-sm">
+        <strong>{{ pro[0] }}</strong>
+        <p class="text-muted-foreground">{{ pro[2] }} · {{ pro[3] }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div v-else class="prefab-wrap">
     <p class="prefab-eyebrow">Find a Pro</p>
     <h1 class="mt-2 text-4xl font-extrabold tracking-tight">Find the right professional.</h1>
     <p class="mt-3 max-w-2xl text-muted-foreground">
@@ -120,9 +146,15 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import Button from '@/components/ui/Button.vue'
+import ProCategoryTiles, { type ProCategory } from '@/components/mobile/ProCategoryTiles.vue'
+import { useIsMobile } from '@/composables/useIsMobile'
 import { proCategories, samplePros } from '@/lib/prefabSample'
+
+const { isMobile } = useIsMobile()
+const route = useRoute()
 
 type Pro = (typeof samplePros)[number]
 
@@ -158,4 +190,17 @@ const filtered = computed(() => {
 
 const sponsor = computed(() => filtered.value.find((r) => r[0] === 'Jordan David') ?? null)
 const organic = computed(() => filtered.value.filter((r) => r !== sponsor.value))
+
+function onProTile(cat: ProCategory) {
+  if (cat.category && categories.includes(cat.category)) {
+    category.value = cat.category
+  }
+}
+
+onMounted(() => {
+  const q = route.query.category
+  if (typeof q === 'string' && categories.includes(q)) {
+    category.value = q
+  }
+})
 </script>

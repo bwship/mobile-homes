@@ -1,12 +1,61 @@
 <template>
   <header class="relative z-[60] shrink-0 border-b border-border bg-card">
-    <div class="flex min-h-[64px] items-center justify-between gap-3 px-4 py-3 md:min-h-[76px] md:px-[5%]">
-      <div class="flex min-w-0 flex-1 items-center gap-3 lg:gap-6">
+    <!-- Mobile: logo + inbox icons only -->
+    <div class="flex min-h-[56px] items-center justify-between gap-3 px-4 py-2 lg:hidden">
+      <BrandLogo to="/search" size="sm" class="min-w-0 shrink-0" />
+      <div v-if="userStore.user" class="flex items-center gap-1">
+        <button
+          v-if="inboxStore.isOpen"
+          type="button"
+          class="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border px-3 text-sm font-semibold text-foreground"
+          aria-label="Close inbox"
+          @click="closeMobileInbox"
+        >
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+          Close
+        </button>
+        <template v-else>
+          <button
+            type="button"
+            class="relative inline-flex h-10 w-10 items-center justify-center rounded-md text-muted-foreground"
+            aria-label="Messages"
+            @click="inboxStore.toggle('messages')"
+          >
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7">
+              <path stroke-linecap="round" d="M21 11a9 9 0 0 1-9 9H3l2-5a9 9 0 1 1 16-4Z" />
+            </svg>
+            <span
+              v-if="messagesStore.unreadCount > 0"
+              class="absolute right-1 top-1 h-2 w-2 rounded-full bg-primary"
+            />
+          </button>
+          <button
+            type="button"
+            class="relative inline-flex h-10 w-10 items-center justify-center rounded-md text-muted-foreground"
+            aria-label="Notifications"
+            @click="inboxStore.toggle('notifications')"
+          >
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7">
+              <path stroke-linecap="round" d="M18 8a6 6 0 0 0-12 0c0 8-3 8-3 10h18c-3-2-3-2-3-10M10 21h4" />
+            </svg>
+            <span
+              v-if="notificationsStore.unreadCount > 0"
+              class="absolute right-1 top-1 h-2 w-2 rounded-full bg-primary"
+            />
+          </button>
+        </template>
+      </div>
+    </div>
+
+    <div class="hidden min-h-[76px] items-center justify-between gap-3 px-[5%] py-3 lg:flex">
+      <div class="flex min-w-0 flex-1 items-center gap-6">
         <BrandLogo to="/" size="md" class="min-w-0 shrink-0" />
         <PrimaryNav />
       </div>
 
-      <div class="flex shrink-0 items-center gap-1 sm:gap-2">
+      <div class="flex shrink-0 items-center gap-2">
         <Tooltip text="Search" position="bottom">
           <router-link
             to="/search"
@@ -140,5 +189,10 @@ const userStore = useUserStore()
 const isSearchActive = computed(
   () => route.path === '/search' || route.path.startsWith('/listings/'),
 )
+
+function closeMobileInbox() {
+  messagesStore.backToList()
+  inboxStore.close()
+}
 </script>
 

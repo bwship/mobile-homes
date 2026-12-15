@@ -1,5 +1,31 @@
 <template>
-  <div class="container py-6 md:py-8">
+  <div v-if="isMobile" class="px-4 pb-24 pt-4">
+    <h1 class="text-2xl font-extrabold">Saved homes</h1>
+    <p class="mt-1 text-sm text-muted-foreground">Keep your favorites in one place.</p>
+    <div v-if="!userStore.user" class="py-12 text-center text-sm text-muted-foreground">
+      <router-link to="/login" class="text-primary font-semibold">Log in</router-link> to save homes.
+    </div>
+    <div v-else-if="loading" class="py-8 text-muted-foreground">Loading…</div>
+    <div v-else-if="!listings.length" class="py-16 text-center">
+      <p class="text-sm text-muted-foreground">Find something you love. Tap the heart on any home.</p>
+      <router-link to="/search" class="mt-4 inline-block">
+        <button type="button" class="m-btn-primary">Explore homes</button>
+      </router-link>
+    </div>
+    <div v-else class="mt-4 space-y-3">
+      <ListingCard
+        v-for="listing in listings"
+        :key="listing._id"
+        :listing="listing"
+        variant="mobile"
+        show-favorite
+        favorited
+        @favorite-change="onFavoriteChange"
+      />
+    </div>
+  </div>
+
+  <div v-else class="container py-6 md:py-8">
     <div class="mb-8 flex flex-wrap items-end justify-between gap-3">
       <div>
         <h1 class="mb-2 text-3xl font-bold">Favorites</h1>
@@ -90,6 +116,9 @@ import { useUserStore } from '@/stores/user'
 import { useFavoritesStore } from '@/stores/favorites'
 import Button from '@/components/ui/Button.vue'
 import ListingCard from '@/components/listings/ListingCard.vue'
+import { useIsMobile } from '@/composables/useIsMobile'
+
+const { isMobile } = useIsMobile()
 
 const userStore = useUserStore()
 const favoritesStore = useFavoritesStore()
