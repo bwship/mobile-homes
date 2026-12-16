@@ -95,70 +95,117 @@
     </div>
 
     <div class="relative min-h-0 flex-1">
-      <div v-show="view === 'map'" ref="mapFrameEl" class="absolute inset-0">
-        <ListingMap
-          class="h-full min-h-[420px]"
-          :listings="sortedListings"
-          :selected-id="selectedId"
-          :rounded="false"
-          @select="onMapSelect"
-          @anchor="onMapAnchor"
-        />
-
-        <!-- Mobile: docked above bottom nav -->
-        <div
-          v-if="selectedListing"
-          class="pointer-events-none absolute bottom-[calc(5.75rem+env(safe-area-inset-bottom,0px))] left-4 right-4 z-10 max-w-sm lg:hidden"
+      <div v-show="view === 'map'" class="absolute inset-0 flex">
+        <aside
+          class="flex shrink-0 flex-col border-r border-border bg-card transition-[width] duration-200 ease-out"
+          :class="mapListOpen ? 'w-[min(100%,380px)]' : 'w-11'"
         >
-          <div class="pointer-events-auto relative w-full rounded-2xl border border-white/30 bg-card shadow-[0_18px_50px_rgba(0,0,0,0.55)] ring-2 ring-primary/60 dark:border-white/20">
+          <div
+            class="flex shrink-0 items-start gap-2 border-b border-border"
+            :class="mapListOpen ? 'px-4 py-3' : 'justify-center px-1 py-3'"
+          >
+            <div v-if="mapListOpen" class="min-w-0 flex-1">
+              <p class="text-sm font-semibold text-foreground">
+                {{ loading ? 'Loading…' : `${sortedListings.length} home${sortedListings.length === 1 ? '' : 's'}` }}
+              </p>
+              <p class="mt-0.5 text-xs text-muted-foreground">Select a home to highlight on the map</p>
+            </div>
             <button
               type="button"
-              class="absolute -right-2 -top-2 z-20 inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-lg transition-colors hover:bg-muted"
-              aria-label="Close listing preview"
-              @click="clearMapSelection"
+              class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              :aria-label="mapListOpen ? 'Hide listing list' : 'Show listing list'"
+              :aria-expanded="mapListOpen"
+              @click="mapListOpen = !mapListOpen"
             >
-              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.25">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="7" height="16" rx="1" />
+                <rect x="14" y="4" width="7" height="16" rx="1" />
+                <path v-if="mapListOpen" stroke-linecap="round" d="M11 8v8" />
+                <path v-else stroke-linecap="round" d="M13 8v8" />
               </svg>
             </button>
-            <ListingCard
-              class="!w-full !max-w-none rounded-none border-0 shadow-none ring-0"
-              :listing="selectedListing"
-              :selected="true"
-              variant="carousel"
-              show-favorite
-              :favorited="favoriteIds.has(selectedListing._id)"
-              @favorite-change="onFavoriteChange"
-            />
           </div>
-        </div>
-
-        <!-- Desktop: anchored near the selected pin -->
-        <div
-          v-if="selectedListing && pinAnchor"
-          class="pointer-events-none absolute z-10 hidden w-[320px] lg:block"
-          :style="desktopPinCardStyle"
-        >
-          <div class="pointer-events-auto relative w-full rounded-2xl border border-white/30 bg-card shadow-[0_18px_50px_rgba(0,0,0,0.45)] ring-2 ring-primary/60 dark:border-white/20">
+          <template v-if="mapListOpen">
+          <div
+            v-if="!loading && sortedListings.length === 0"
+            class="flex flex-1 items-center justify-center px-4 py-10 text-center text-sm text-muted-foreground"
+          >
+            No listings match your filters.
+          </div>
+          <div v-else ref="mapListEl" class="min-h-0 flex-1 overflow-y-auto scrollbar-thin">
             <button
+              v-for="listing in sortedListings"
+              :key="listing._id"
               type="button"
-              class="absolute -right-2 -top-2 z-20 inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-lg transition-colors hover:bg-muted"
-              aria-label="Close listing preview"
-              @click="clearMapSelection"
+              :data-listing-id="listing._id"
+              class="flex w-full gap-3 border-b border-border px-4 py-3 text-left transition-colors hover:bg-muted/40"
+              :class="selectedId === listing._id && 'bg-primary/5 ring-1 ring-inset ring-primary/35'"
+              @click="onListSelect(listing._id)"
             >
-              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.25">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-              </svg>
+              <div class="h-[4.25rem] w-[5.25rem] shrink-0 overflow-hidden rounded-lg bg-muted">
+                <img
+                  v-if="listing.images?.[0]?.url"
+                  :src="listing.images[0].url"
+                  :alt="listing.title"
+                  class="h-full w-full object-cover"
+                />
+                <div v-else class="flex h-full w-full items-center justify-center text-[10px] text-muted-foreground">
+                  No photo
+                </div>
+              </div>
+              <div class="min-w-0 flex-1 py-0.5">
+                <p class="text-base font-extrabold tabular-nums text-primary">
+                  {{ formatListingPrice(listing.priceCents, listing.listingType) }}
+                </p>
+                <p class="mt-0.5 truncate text-sm font-semibold leading-snug">{{ listing.title }}</p>
+                <p v-if="formatCityState(listing)" class="mt-0.5 truncate text-xs text-muted-foreground">
+                  {{ formatCityState(listing) }}
+                </p>
+                <p class="mt-1 text-xs text-muted-foreground">
+                  {{ bedsBathsLabel(listing.beds, listing.baths) }}
+                  <span v-if="listing.sqft"> · {{ listing.sqft.toLocaleString() }} sq ft</span>
+                </p>
+              </div>
             </button>
-            <ListingCard
-              class="!w-full !max-w-none rounded-none border-0 shadow-none ring-0"
-              :listing="selectedListing"
-              :selected="true"
-              variant="carousel"
-              show-favorite
-              :favorited="favoriteIds.has(selectedListing._id)"
-              @favorite-change="onFavoriteChange"
-            />
+          </div>
+          </template>
+        </aside>
+        <div ref="mapFrameEl" class="relative min-h-0 min-w-0 flex-1">
+          <ListingMap
+            class="h-full min-h-[420px]"
+            :listings="sortedListings"
+            :selected-id="selectedId"
+            :rounded="false"
+            @select="onPinSelect"
+            @anchor="onMapAnchor"
+          />
+          <div
+            v-if="showMapPreviewCard && selectedListing && pinAnchor"
+            class="pointer-events-none absolute z-10 w-[320px]"
+            :style="desktopPinCardStyle"
+          >
+            <div class="pointer-events-auto relative w-full rounded-2xl border border-white/30 bg-card shadow-[0_18px_50px_rgba(0,0,0,0.45)] ring-2 ring-primary/60 dark:border-white/20">
+              <button
+                type="button"
+                class="absolute -left-2 -top-2 z-20 inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-lg transition-colors hover:bg-muted"
+                aria-label="Close listing preview"
+                @click="closeMapPreview"
+              >
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.25">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+              <ListingCard
+                class="!w-full !max-w-none rounded-none border-0 shadow-none ring-0"
+                :listing="selectedListing"
+                :selected="true"
+                variant="carousel"
+                offset-status-badge
+                show-favorite
+                :favorited="favoriteIds.has(selectedListing._id)"
+                @favorite-change="onFavoriteChange"
+              />
+            </div>
           </div>
         </div>
       </div>
@@ -401,11 +448,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { convex } from '@/lib/convex'
 import { api } from '@/lib/convex-generated'
-import { US_STATES, formatListingPrice, bedsBathsLabel } from '@/lib/listingFormat'
+import { US_STATES, formatCityState, formatListingPrice, bedsBathsLabel } from '@/lib/listingFormat'
 import { useUserStore } from '@/stores/user'
 import Button from '@/components/ui/Button.vue'
 import Input from '@/components/ui/Input.vue'
@@ -423,6 +470,30 @@ const userStore = useUserStore()
 const listings = ref<any[]>([])
 const loading = ref(true)
 const selectedId = ref<string | null>(null)
+const mapListEl = ref<HTMLElement | null>(null)
+const MAP_LIST_OPEN_STORAGE_KEY = 'mh-search-map-list-open'
+
+function readStoredMapListOpen(): boolean {
+  try {
+    const stored = localStorage.getItem(MAP_LIST_OPEN_STORAGE_KEY)
+    if (stored === '0' || stored === 'false') return false
+    if (stored === '1' || stored === 'true') return true
+  } catch {
+    // ignore
+  }
+  return true
+}
+
+const mapListOpen = ref(readStoredMapListOpen())
+
+watch(mapListOpen, (open) => {
+  try {
+    localStorage.setItem(MAP_LIST_OPEN_STORAGE_KEY, open ? '1' : '0')
+  } catch {
+    // ignore
+  }
+})
+const showMapPreviewCard = ref(false)
 const pinAnchor = ref<MapPinAnchor | null>(null)
 const mapFrameEl = ref<HTMLElement | null>(null)
 const favoriteIds = ref(new Set<string>())
@@ -503,6 +574,10 @@ const sortedListings = computed(() => {
   }
 })
 
+const selectedListing = computed(
+  () => sortedListings.value.find((l) => l._id === selectedId.value) ?? null,
+)
+
 const assetTypeOptions = [
   { value: '', label: 'All' },
   { value: 'MOBILE_HOME', label: 'Mobile Home' },
@@ -518,9 +593,6 @@ const filters = reactive({
   maxPrice: (route.query.max as string) ?? '',
 })
 
-const selectedListing = computed(
-  () => listings.value.find((l) => l._id === selectedId.value) ?? null,
-)
 
 const activeFilterCount = computed(() => {
   let n = 0
@@ -647,11 +719,9 @@ async function loadListings() {
       maxPrice: filters.maxPrice ? Math.round(Number(filters.maxPrice) * 100) : undefined,
     })) as any[]
 
-    if (listings.value.length) {
-      if (!selectedId.value || !listings.value.some((l) => l._id === selectedId.value)) {
-        selectedId.value = listings.value[0]._id
-      }
-    } else {
+    if (!listings.value.length) {
+      selectedId.value = null
+    } else if (selectedId.value && !listings.value.some((l) => l._id === selectedId.value)) {
       selectedId.value = null
     }
   } finally {
@@ -688,17 +758,26 @@ function clearFilters() {
   filters.maxPrice = ''
 }
 
-function onMapSelect(id: string) {
+function onListSelect(id: string) {
+  selectMapListing(id)
+}
+
+function onPinSelect(id: string) {
+  selectMapListing(id)
+}
+
+function selectMapListing(id: string) {
   selectedId.value = id
+  showMapPreviewCard.value = true
+  void nextTick(() => scrollMapListToSelected())
 }
 
 function onMapAnchor(point: MapPinAnchor | null) {
   pinAnchor.value = point
 }
 
-function clearMapSelection() {
-  selectedId.value = null
-  pinAnchor.value = null
+function closeMapPreview() {
+  showMapPreviewCard.value = false
 }
 
 const DESKTOP_CARD_WIDTH = 320
@@ -714,7 +793,6 @@ const desktopPinCardStyle = computed(() => {
   const height = frame.clientHeight
   const pad = 16
 
-  // Prefer above-right of the pin; flip if near edges.
   let left = anchor.x + DESKTOP_CARD_GAP
   let top = anchor.y - DESKTOP_CARD_HEIGHT - DESKTOP_CARD_GAP
 
@@ -735,6 +813,12 @@ const desktopPinCardStyle = computed(() => {
     top: `${Math.round(top)}px`,
   }
 })
+
+function scrollMapListToSelected() {
+  if (!selectedId.value || !mapListEl.value) return
+  const el = mapListEl.value.querySelector<HTMLElement>(`[data-listing-id="${selectedId.value}"]`)
+  el?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+}
 
 function goListing(id: string) {
   void router.push(`/listings/${id}`)

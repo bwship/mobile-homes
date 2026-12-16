@@ -71,8 +71,8 @@
         No photo
       </div>
       <span
-        class="absolute left-3 top-3 rounded-md px-2 py-1 text-[11px] font-bold uppercase tracking-wide"
-        :class="badgeClass"
+        class="absolute top-3 rounded-md px-2 py-1 text-[11px] font-bold uppercase tracking-wide"
+        :class="[badgePositionClass, badgeClass]"
       >
         {{ badgeLabel }}
       </span>
@@ -145,8 +145,10 @@ const props = withDefaults(
     variant?: 'grid' | 'carousel' | 'mobile'
     showFavorite?: boolean
     favorited?: boolean
+    /** Nudge status chip right (e.g. map popup with a dismiss control top-left). */
+    offsetStatusBadge?: boolean
   }>(),
-  { variant: 'grid', showFavorite: true, favorited: false },
+  { variant: 'grid', showFavorite: true, favorited: false, offsetStatusBadge: false },
 )
 
 const emit = defineEmits<{
@@ -203,6 +205,8 @@ const badgeClass = computed(() => {
     ? 'bg-sky-600 text-white'
     : 'bg-primary text-white'
 })
+
+const badgePositionClass = computed(() => (props.offsetStatusBadge ? 'left-11' : 'left-3'))
 
 async function onFavoriteClick() {
   if (favoriteBusy.value) return

@@ -51,7 +51,7 @@ const roundedClass = computed(() => (props.rounded ? 'rounded-xl' : 'rounded-non
 const rootEl = ref<HTMLElement | null>(null)
 const mapEl = ref<HTMLElement | null>(null)
 const mapReady = ref(false)
-const mapType = ref<'hybrid' | 'roadmap'>('hybrid')
+const mapType = ref<'hybrid' | 'roadmap'>('roadmap')
 const GOOGLE_MAPS_API_KEY = (import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined)?.trim() ?? ''
 
 let map: google.maps.Map | null = null
@@ -191,7 +191,7 @@ onMounted(async () => {
     map = new google.maps.Map(mapEl.value, {
       center: props.center ?? { lat: 28.5383, lng: -81.3792 },
       zoom: props.zoom ?? 7,
-      mapTypeId: 'hybrid',
+      mapTypeId: 'roadmap',
       mapTypeControl: false,
       streetViewControl: false,
       fullscreenControl: false,
