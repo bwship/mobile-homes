@@ -1,15 +1,19 @@
 <template>
-  <div class="listing-studio -mx-4 flex min-h-[calc(100dvh-3.5rem)] flex-col bg-muted/30 sm:mx-0 sm:min-h-[calc(100dvh-4rem)]">
-    <div class="studio-head shrink-0 px-4 py-4 sm:px-6">
-      <div class="mx-auto flex max-w-5xl items-center justify-between gap-4">
-        <div>
-          <BrandLogo size="sm" />
-          <p class="text-[10px] font-semibold tracking-widest text-muted-foreground">LISTING STUDIO</p>
+  <div class="listing-studio -mx-4 flex min-h-dvh flex-col bg-muted/30 sm:mx-0 lg:min-h-[calc(100dvh-4rem)]">
+    <div class="studio-head shrink-0">
+      <!-- Mobile: focused studio chrome (app top bar is hidden on these routes) -->
+      <div v-if="!finished" class="mx-auto max-w-5xl px-4 py-3 text-left sm:px-6 lg:py-3.5">
+        <p class="truncate text-sm font-semibold text-white lg:text-base">{{ headerTitle }}</p>
+        <p class="mt-0.5 text-[10px] font-medium text-white/55 lg:text-xs">
+          Step {{ step + 1 }} of {{ STUDIO_STEPS.length }} · {{ currentStep.title }}
+        </p>
+        <div class="mt-2.5 h-1 overflow-hidden rounded-full bg-white/15 lg:mt-3">
+          <div class="h-full bg-primary transition-all" :style="{ width: `${progress}%` }" />
         </div>
-        <p class="text-xs text-muted-foreground">{{ finished ? 'Submitted' : listingId ? 'Draft' : 'New listing' }}</p>
       </div>
-      <div class="mx-auto mt-3 h-1 max-w-5xl overflow-hidden rounded-full bg-border">
-        <div class="h-full bg-primary transition-all" :style="{ width: `${progress}%` }" />
+
+      <div v-else class="mx-auto max-w-5xl px-4 py-3 text-left sm:px-6 lg:hidden">
+        <p class="text-sm font-semibold text-white">Submitted</p>
       </div>
     </div>
 
@@ -20,6 +24,9 @@
       <router-link v-if="listingId" :to="`/listings/${listingId}`" class="font-semibold text-primary hover:underline">
         View listing
       </router-link>
+      <button type="button" class="mt-2 text-sm font-semibold text-muted-foreground hover:text-foreground lg:hidden" @click="exitStudio">
+        Back to account
+      </button>
     </div>
     <template v-else>
       <div class="mx-auto grid w-full max-w-5xl flex-1 grid-cols-1 gap-0 lg:grid-cols-[175px_1fr]">
@@ -38,12 +45,13 @@
           </button>
         </aside>
 
-        <main class="min-w-0 px-4 py-5 sm:px-6">
-          <p class="text-[11px] text-muted-foreground">STEP {{ step + 1 }} OF {{ STUDIO_STEPS.length }}</p>
-          <h1 class="mt-1 text-2xl font-bold tracking-tight">{{ currentStep.title }}</h1>
-          <p class="mt-1 text-sm text-muted-foreground">{{ currentStep.description }}</p>
+        <main class="min-w-0 px-4 py-4 sm:px-6 sm:py-5">
+          <p class="hidden text-[11px] text-muted-foreground lg:block">STEP {{ step + 1 }} OF {{ STUDIO_STEPS.length }}</p>
+          <h1 class="mt-1 hidden text-2xl font-bold tracking-tight lg:block">{{ currentStep.title }}</h1>
+          <p class="text-sm text-muted-foreground lg:mt-1">{{ currentStep.description }}</p>
 
           <div class="mb-4 mt-4 lg:hidden">
+            <label class="mb-1.5 block text-xs font-semibold text-muted-foreground">Jump to section</label>
             <select v-model.number="step" class="studio-select w-full" @change="notice = ''">
               <option v-for="(s, i) in STUDIO_STEPS" :key="s.id" :value="i">{{ i + 1 }}. {{ s.title }}</option>
             </select>
@@ -52,6 +60,7 @@
           <ListingStudioSteps
             :step-id="currentStep.id"
             :form="form"
+            :title-error="titleFieldError"
             :images="media.images.value"
             :documents="media.documents.value"
             :media-busy="media.busy.value"
@@ -64,27 +73,89 @@
           />
 
           <p v-if="notice" class="studio-note mt-4">{{ notice }}</p>
-          <p v-if="error" class="mt-2 text-sm text-destructive">{{ error }}</p>
+          <p v-if="error && !titleFieldError" class="mt-2 text-sm font-medium text-destructive">{{ error }}</p>
         </main>
       </div>
 
-      <div class="sticky bottom-0 z-10 border-t border-border bg-card px-4 py-3 sm:px-6">
-        <div class="mx-auto flex max-w-5xl gap-2">
-          <Button type="button" variant="outline" class="flex-1 sm:flex-none" :disabled="step === 0 || saving" @click="back">Back</Button>
-          <Button type="button" variant="outline" class="flex-1 sm:flex-none" :loading="saving" loading-text="Saving…" @click="saveDraft">Save draft</Button>
-          <Button type="button" class="flex-[2]" :loading="saving" :loading-text="step === STUDIO_STEPS.length - 1 ? 'Submitting…' : 'Saving…'" @click="continueStep">
+      <div
+        class="studio-foot sticky bottom-0 z-10 shrink-0 border-t border-border bg-card px-4 py-3 sm:px-6"
+      >
+        <div class="mx-auto flex max-w-5xl flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
+          <div class="flex w-full flex-nowrap items-stretch gap-2 lg:w-auto">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              class="shrink-0 px-3 lg:px-4"
+              :disabled="saving"
+              @click="requestExit"
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              class="min-w-[6.75rem] flex-1 px-3 sm:min-w-[7.5rem] lg:flex-none lg:min-w-[8.75rem] lg:px-4"
+              :loading="saving"
+              loading-text="Saving…"
+              @click="saveDraft"
+            >
+              Save draft
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              class="shrink-0 px-3 lg:px-4"
+              :disabled="step === 0 || saving"
+              @click="back"
+            >
+              Back
+            </Button>
+          </div>
+          <Button
+            type="button"
+            size="sm"
+            class="w-full lg:h-9 lg:min-w-[220px] lg:px-4"
+            :loading="saving"
+            :loading-text="step === STUDIO_STEPS.length - 1 ? 'Submitting…' : 'Saving…'"
+            @click="continueStep"
+          >
             {{ step === STUDIO_STEPS.length - 1 ? 'Submit for review' : 'Continue →' }}
           </Button>
         </div>
       </div>
     </template>
+
+    <Teleport to="body">
+      <div
+        v-if="exitConfirmOpen"
+        class="fixed inset-0 z-[100] flex items-end justify-center p-0 sm:items-center sm:p-4"
+      >
+        <div class="absolute inset-0 bg-black/50" @click="exitConfirmOpen = false" />
+        <div
+          class="relative w-full max-w-sm rounded-t-2xl border border-border bg-background p-6 shadow-xl sm:rounded-2xl"
+          role="dialog"
+          aria-labelledby="studio-exit-title"
+        >
+          <h2 id="studio-exit-title" class="text-lg font-semibold">Leave listing studio?</h2>
+          <p class="mt-2 text-sm text-muted-foreground">
+            Are you sure? Changes you have not saved may be lost.
+          </p>
+          <div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <Button type="button" variant="outline" @click="exitConfirmOpen = false">Keep editing</Button>
+            <Button type="button" variant="destructive" @click="confirmExit">Leave</Button>
+          </div>
+        </div>
+      </div>
+    </Teleport>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import BrandLogo from '@/components/BrandLogo.vue'
 import Button from '@/components/ui/Button.vue'
 import ListingStudioSteps from './ListingStudioSteps.vue'
 import { STUDIO_STEPS } from '@/lib/listingStudioOptions'
@@ -118,11 +189,20 @@ const error = ref<string | null>(null)
 const notice = ref('')
 const finished = ref(false)
 const loading = ref(!!props.listingId)
+const exitConfirmOpen = ref(false)
 
 const media = useListingMedia(userEmail.value, () => listingId.value)
 
 const currentStep = computed(() => STUDIO_STEPS[step.value])
 const progress = computed(() => ((step.value + 1) / STUDIO_STEPS.length) * 100)
+const headerTitle = computed(() => {
+  if (form.title.trim()) return form.title.trim()
+  if (listingId.value) return 'Edit listing'
+  return 'New listing'
+})
+const titleFieldError = computed(
+  () => currentStep.value.id === 'identity' && error.value === 'Listing title is required.',
+)
 
 watch(
   () => props.listingId,
@@ -157,6 +237,32 @@ onMounted(async () => {
     }
   }
 })
+
+function requestExit() {
+  if (finished.value) {
+    exitStudio()
+    return
+  }
+  exitConfirmOpen.value = true
+}
+
+function confirmExit() {
+  exitConfirmOpen.value = false
+  exitStudio()
+}
+
+function exitStudio() {
+  if (listingId.value) {
+    void router.push(`/listings/${listingId.value}`)
+    return
+  }
+  const orgId = userStore.user?.organizationId ?? props.organizationId
+  if (orgId) {
+    void router.push({ path: `/dealers/${orgId}`, query: { tab: 'listings' } })
+    return
+  }
+  void router.push('/account')
+}
 
 function goToStep(i: number) {
   step.value = i
@@ -218,6 +324,7 @@ async function saveDraft() {
   notice.value = ''
   try {
     if (!listingId.value && !form.title.trim()) {
+      notice.value = 'Add a listing title to save a draft.'
       return
     }
     const ok = await persist(step.value >= STUDIO_STEPS.findIndex((s) => s.id === 'site'))
@@ -233,7 +340,8 @@ async function continueStep() {
   const stepId = currentStep.value.id
   const validation = validateStudioStep(stepId, form)
   if (validation) {
-    notice.value = validation
+    error.value = validation
+    notice.value = ''
     return
   }
 
@@ -286,6 +394,9 @@ async function onDocs(files: FileList) {
 }
 .studio-head :deep(.text-foreground) {
   color: #fff;
+}
+.studio-foot {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
 }
 .studio-nav {
   display: flex;
@@ -408,6 +519,15 @@ async function onDocs(files: FileList) {
 }
 .studio-summary-row span {
   color: hsl(var(--muted-foreground));
+}
+@media (max-width: 1023px) {
+  .listing-studio .studio-select,
+  .listing-studio .studio-textarea {
+    font-size: 16px;
+  }
+  .listing-studio .studio-field {
+    font-size: 12px;
+  }
 }
 @media (max-width: 560px) {
   .studio-fields {

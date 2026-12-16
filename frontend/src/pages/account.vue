@@ -82,12 +82,43 @@
         <span class="text-sm font-semibold">Theme</span>
         <ThemeToggle />
       </div>
-      <button v-if="userStore.user" type="button" class="m-menu border-0 text-destructive" @click="doLogout">
+      <button v-if="userStore.user" type="button" class="m-menu border-0 text-destructive" @click="logoutConfirmOpen = true">
         <span class="flex-1">Log out</span>
       </button>
     </div>
 
     <p v-if="toast" class="m-notice mt-4">{{ toast }}</p>
+
+    <Teleport to="body">
+      <div
+        v-if="logoutConfirmOpen"
+        class="fixed inset-0 z-[100] flex items-end justify-center p-0 sm:items-center sm:p-4"
+      >
+        <div class="absolute inset-0 bg-black/50" @click="logoutConfirmOpen = false" />
+        <div
+          class="relative w-full max-w-sm rounded-t-2xl border border-border bg-background p-6 shadow-xl sm:rounded-2xl"
+        >
+          <h2 class="text-lg font-semibold">Log out?</h2>
+          <p class="mt-2 text-sm text-muted-foreground">
+            Are you sure you want to log out of your account?
+          </p>
+          <div class="mt-6 flex justify-end gap-2">
+            <Button type="button" variant="outline" :disabled="loggingOut" @click="logoutConfirmOpen = false">
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              :loading="loggingOut"
+              loading-text="Logging out…"
+              @click="confirmLogout"
+            >
+              Log out
+            </Button>
+          </div>
+        </div>
+      </div>
+    </Teleport>
   </div>
 
   <div class="hidden lg:block">
@@ -102,6 +133,7 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import ThemeToggle from '@/components/layout/ThemeToggle.vue'
+import Button from '@/components/ui/Button.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useInboxStore } from '@/stores/inbox'
 import { useUserStore } from '@/stores/user'
@@ -111,6 +143,8 @@ const userStore = useUserStore()
 const inboxStore = useInboxStore()
 const authStore = useAuthStore()
 const toast = ref('')
+const logoutConfirmOpen = ref(false)
+const loggingOut = ref(false)
 
 function goCreateListing() {
   if (!userStore.user) {
@@ -130,8 +164,14 @@ function notice(msg: string) {
   toast.value = `${msg} — coming soon.`
 }
 
-async function doLogout() {
-  await authStore.logout()
-  void router.push('/search')
+async function confirmLogout() {
+  loggingOut.value = true
+  try {
+    await authStore.logout()
+    logoutConfirmOpen.value = false
+    void router.push('/search')
+  } finally {
+    loggingOut.value = false
+  }
 }
 </script>

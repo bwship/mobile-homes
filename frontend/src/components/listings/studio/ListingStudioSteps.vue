@@ -12,7 +12,8 @@
     <div v-show="stepId === 'identity'" class="studio-fields">
       <label class="studio-field wide">
         <span>Listing title *</span>
-        <Input v-model="form.title" placeholder="e.g. The River — 4 Bedroom Farmhouse" />
+        <Input v-model="form.title" :error="titleError" placeholder="e.g. The River — 4 Bedroom Farmhouse" />
+        <p v-if="titleError" class="mt-1.5 text-sm font-medium text-destructive">Listing title is required.</p>
       </label>
       <label class="studio-field"><span>Manufacturer</span><Input v-model="form.manufacturer" /></label>
       <label class="studio-field"><span>Manufacturing facility</span><Input v-model="form.factoryName" /></label>
@@ -301,6 +302,7 @@ import type { ListingDocumentRow, ListingImageRow } from '@/composables/useListi
 const props = defineProps<{
   stepId: StudioStepId
   form: ListingStudioForm
+  titleError?: boolean
   images: ListingImageRow[]
   documents: ListingDocumentRow[]
   mediaBusy?: boolean

@@ -55,10 +55,8 @@
         </button>
       </div>
 
-      <div class="grid gap-0 lg:grid-cols-5 lg:gap-8 lg:px-0">
-        <div class="lg:col-span-3 lg:space-y-5">
-          <div class="listing-detail-gallery">
-            <div class="listing-detail-hero relative">
+      <div class="listing-detail-gallery">
+        <div class="listing-detail-hero relative">
               <img
                 v-if="heroImage"
                 :src="heroImage"
@@ -109,26 +107,27 @@
               >
                 {{ activeImage + 1 }} / {{ listing.images.length }}
               </div>
-            </div>
-          </div>
+        </div>
+      </div>
 
-          <div
-            v-if="listing.images?.length > 1"
-            class="flex gap-2 overflow-x-auto px-4 pb-1 pt-3 scrollbar-hide md:px-0 lg:pt-0"
-          >
-            <button
-              v-for="(img, idx) in listing.images"
-              :key="img._id"
-              type="button"
-              class="h-14 w-20 shrink-0 overflow-hidden rounded-lg border-2 md:h-16 md:w-24"
-              :class="activeImage === idx ? 'border-primary' : 'border-transparent'"
-              @click="activeImage = idx"
-            >
-              <img :src="img.url" alt="" class="h-full w-full object-cover" />
-            </button>
-          </div>
+      <div
+        v-if="listing.images?.length > 1"
+        class="flex gap-2 overflow-x-auto pb-1 pt-3 scrollbar-hide lg:pt-4"
+      >
+        <button
+          v-for="(img, idx) in listing.images"
+          :key="img._id"
+          type="button"
+          class="h-14 w-20 shrink-0 overflow-hidden rounded-lg border-2 md:h-16 md:w-24"
+          :class="activeImage === idx ? 'border-primary' : 'border-transparent'"
+          @click="activeImage = idx"
+        >
+          <img :src="img.url" alt="" class="h-full w-full object-cover" />
+        </button>
+      </div>
 
-          <div class="space-y-5 px-4 pb-2 pt-4 md:px-0">
+      <div class="mt-8 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_400px]">
+        <div class="min-w-0 space-y-5">
             <div class="flex flex-wrap items-center gap-2">
               <span
                 v-if="listing.previewOnly || listing.status === 'PENDING'"
@@ -155,7 +154,13 @@
                 <h1 class="text-[1.65rem] font-extrabold leading-tight tracking-tight md:text-3xl">
                   {{ listing.title }}
                 </h1>
-                <p class="mt-1.5 text-sm text-muted-foreground md:text-base">{{ fullAddress(listing) }}</p>
+                <p v-if="locationLine" class="mt-1.5 text-sm text-muted-foreground md:text-base">{{ locationLine }}</p>
+                <p
+                  v-else-if="canManage && (listing.previewOnly || listing.status === 'PENDING')"
+                  class="mt-1.5 text-sm italic text-muted-foreground md:text-base"
+                >
+                  Location pending
+                </p>
               </div>
               <div class="hidden shrink-0 items-center gap-1 md:flex">
                 <button
@@ -351,10 +356,9 @@
                 </CardContent>
               </Card>
             </div>
-          </div>
         </div>
 
-        <div class="hidden space-y-4 px-4 lg:col-span-2 lg:block lg:px-0">
+        <aside class="sticky top-24">
           <Card>
             <CardContent class="space-y-4 p-6">
               <div>
@@ -397,7 +401,7 @@
               </div>
             </CardContent>
           </Card>
-        </div>
+        </aside>
       </div>
 
     </div>
@@ -424,7 +428,7 @@ import { useInboxStore } from '@/stores/inbox'
 import { useMessagesStore } from '@/stores/messages'
 import { useFavoritesStore } from '@/stores/favorites'
 import { useAuthModalStore } from '@/stores/authModal'
-import { formatListingPrice, formatLotRent, fullAddress } from '@/lib/listingFormat'
+import { formatListingLocation, formatListingPrice, formatLotRent } from '@/lib/listingFormat'
 import Button from '@/components/ui/Button.vue'
 import Card from '@/components/ui/Card.vue'
 import CardContent from '@/components/ui/CardContent.vue'
@@ -459,6 +463,7 @@ const messageInput = ref<HTMLTextAreaElement | null>(null)
 
 const heroImage = computed(() => listing.value?.images?.[activeImage.value]?.url ?? null)
 const lotRent = computed(() => formatLotRent(listing.value?.lotRentCents))
+const locationLine = computed(() => (listing.value ? formatListingLocation(listing.value) : null))
 
 const detailActions = computed(() => {
   const enabled = listing.value?.enabledActions

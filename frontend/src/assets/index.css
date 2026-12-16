@@ -359,7 +359,7 @@
   }
 
   .m-search input {
-    @apply min-w-0 flex-1 border-0 bg-transparent text-sm outline-none;
+    @apply min-w-0 flex-1 border-0 bg-transparent text-base outline-none;
   }
 
   .more-link {
@@ -371,7 +371,7 @@
   }
 
   .listing-detail {
-    @apply mx-auto max-w-6xl pb-8 md:px-6 md:py-8;
+    @apply mx-auto w-full max-w-[1440px] pb-8 md:px-[5%] md:py-8 lg:py-10;
   }
 
   .listing-detail-gallery {
@@ -472,7 +472,16 @@
   }
 
   .auth-input {
-    @apply h-11 rounded-lg border-border bg-background transition-colors focus-visible:ring-primary;
+    @apply h-11 rounded-lg border-border bg-background text-base transition-colors focus-visible:ring-primary lg:text-sm;
+  }
+
+  /* iOS Safari auto-zooms focused fields below 16px; keep auth fields at 16px on small screens */
+  @media (max-width: 1023px) {
+    .auth-shell input:not([type='checkbox']):not([type='radio']),
+    .auth-shell select,
+    .auth-shell textarea {
+      font-size: 16px;
+    }
   }
 
   .auth-submit {

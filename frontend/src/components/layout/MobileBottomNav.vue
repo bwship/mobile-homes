@@ -87,6 +87,7 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useFavoritesStore } from '@/stores/favorites'
+import { useListingStudioRoute } from '@/composables/useListingStudioRoute'
 
 const route = useRoute()
 const favoritesStore = useFavoritesStore()
@@ -101,7 +102,5 @@ const isFavorites = computed(() => route.path.startsWith('/favorites'))
 const isPros = computed(() => route.path.startsWith('/pros'))
 const isAssetIq = computed(() => route.path.startsWith('/assetiq') || route.path.startsWith('/my-home'))
 const isAccount = computed(() => route.path.startsWith('/account'))
-const hideOnStudio = computed(
-  () => route.path === '/listings/new' || /\/listings\/[^/]+\/studio$/.test(route.path),
-)
+const hideOnStudio = useListingStudioRoute()
 </script>

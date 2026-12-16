@@ -1,10 +1,28 @@
 <template>
-  <div v-if="open" class="fixed inset-0 z-50 flex justify-end">
+  <div v-if="open" class="fixed inset-0 z-[70] flex justify-end">
     <div class="absolute inset-0 bg-black/40" @click="emit('close')" />
-    <div class="relative flex h-full w-full max-w-lg flex-col border-l border-border bg-background shadow-xl">
-      <div class="flex items-center justify-between border-b border-border px-4 py-3">
-        <h2 class="text-base font-semibold">Edit — {{ title }}</h2>
-        <button type="button" class="text-muted-foreground" @click="emit('close')">✕</button>
+    <div
+      class="relative flex h-full w-full max-w-none flex-col bg-background shadow-xl sm:max-w-lg sm:border-l sm:border-border"
+    >
+      <div class="flex items-start justify-between gap-3 border-b border-border px-4 py-3">
+        <div class="min-w-0">
+          <h2 class="text-base font-semibold">Edit — {{ title }}</h2>
+          <router-link
+            v-if="listing?._id"
+            :to="`/listings/${listing._id}/studio`"
+            class="mt-1 inline-block text-xs font-semibold text-primary hover:underline"
+            @click="emit('close')"
+          >
+            Open full Listing Studio
+          </router-link>
+        </div>
+        <button
+          type="button"
+          class="shrink-0 rounded-lg px-2 py-1 text-sm font-semibold text-muted-foreground hover:bg-muted"
+          @click="emit('close')"
+        >
+          Close
+        </button>
       </div>
       <div class="min-h-0 flex-1 overflow-y-auto px-4 py-4">
         <ListingStudioSteps
@@ -23,7 +41,7 @@
         />
         <p v-if="error" class="mt-2 text-sm text-destructive">{{ error }}</p>
       </div>
-      <div class="flex gap-2 border-t border-border p-4">
+      <div class="section-editor-foot flex gap-2 border-t border-border p-4">
         <Button variant="outline" class="flex-1" @click="emit('close')">Cancel</Button>
         <Button class="flex-1" :loading="saving" loading-text="Saving…" @click="save">Save section</Button>
       </div>
@@ -124,3 +142,9 @@ function onDrop(index: number) {
   void media.onDrop(index)
 }
 </script>
+
+<style scoped>
+.section-editor-foot {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+</style>

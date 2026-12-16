@@ -35,9 +35,10 @@
         {{ bedsBathsLabel(listing.beds, listing.baths) }}
         <span v-if="listing.sqft"> · {{ listing.sqft.toLocaleString() }} sqft</span>
       </p>
-      <p class="text-xs text-muted-foreground">
-        {{ listing.city }}, {{ listing.state }}
-        <span v-if="listing.propertyScope"> · {{ listing.propertyScope }}</span>
+      <p v-if="cityState || listing.propertyScope" class="text-xs text-muted-foreground">
+        <span v-if="cityState">{{ cityState }}</span>
+        <span v-if="cityState && listing.propertyScope"> · </span>
+        <span v-if="listing.propertyScope">{{ listing.propertyScope }}</span>
       </p>
 
       <div v-if="listing.previewOnly || listing.status === 'PENDING'" class="m-notice mt-3">
@@ -89,6 +90,14 @@
         @edit="emit('edit-section', $event)"
       />
 
+      <router-link
+        v-if="canManage"
+        :to="`/listings/${listing._id}/studio`"
+        class="m-btn-secondary mt-4 block w-full text-center"
+      >
+        Edit full listing
+      </router-link>
+
       <h2 class="mt-6 text-lg font-bold">Complete your home purchase</h2>
       <div class="mt-3">
         <ProCategoryTiles />
@@ -103,7 +112,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { formatListingPrice, bedsBathsLabel } from '@/lib/listingFormat'
+import { formatCityState, formatListingPrice, bedsBathsLabel } from '@/lib/listingFormat'
 import { assetTypeLabel } from '@/lib/listingStudioOptions'
 import type { StudioStepId } from '@/lib/listingStudioOptions'
 import ListingDetailSections from '@/components/listings/ListingDetailSections.vue'
@@ -124,6 +133,8 @@ const emit = defineEmits<{
   'scroll-gallery': []
   'edit-section': [StudioStepId]
 }>()
+
+const cityState = computed(() => formatCityState(props.listing))
 
 const primaryAction = computed(() => props.actions[0] ?? null)
 const secondaryActions = computed(() => props.actions.slice(1, 3))

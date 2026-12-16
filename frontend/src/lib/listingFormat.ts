@@ -19,13 +19,58 @@ export function bedsBathsLabel(beds?: number | null, baths?: number | null) {
   return parts.join(' · ')
 }
 
+function isPlaceholderAddressPart(
+  value: string | null | undefined,
+  field: 'address1' | 'city' | 'state' | 'zip',
+): boolean {
+  const v = (value ?? '').trim()
+  if (!v) return true
+  const lower = v.toLowerCase()
+  if (field === 'address1' && lower === 'address pending') return true
+  if (field === 'city' && lower === 'pending') return true
+  if (field === 'state' && lower === 'xx') return true
+  if (field === 'zip' && (lower === '00000' || lower === '0')) return true
+  return false
+}
+
+/** Omit draft placeholders and blank fields; returns null when nothing real to show. */
+export function formatListingLocation(listing: {
+  address1?: string | null
+  city?: string | null
+  state?: string | null
+  zip?: string | null
+}): string | null {
+  const address1 = isPlaceholderAddressPart(listing.address1, 'address1')
+    ? ''
+    : (listing.address1 ?? '').trim()
+  const city = isPlaceholderAddressPart(listing.city, 'city') ? '' : (listing.city ?? '').trim()
+  const state = isPlaceholderAddressPart(listing.state, 'state') ? '' : (listing.state ?? '').trim()
+  const zip = isPlaceholderAddressPart(listing.zip, 'zip') ? '' : (listing.zip ?? '').trim()
+
+  const cityStateZip = [city, [state, zip].filter(Boolean).join(' ')].filter(Boolean).join(', ')
+  const parts = [address1, cityStateZip].filter(Boolean)
+  return parts.length ? parts.join(', ') : null
+}
+
+export function formatCityState(listing: {
+  city?: string | null
+  state?: string | null
+}): string | null {
+  const city = isPlaceholderAddressPart(listing.city, 'city') ? '' : (listing.city ?? '').trim()
+  const state = isPlaceholderAddressPart(listing.state, 'state') ? '' : (listing.state ?? '').trim()
+  if (city && state) return `${city}, ${state}`
+  if (city) return city
+  if (state) return state
+  return null
+}
+
 export function fullAddress(listing: {
-  address1: string
-  city: string
-  state: string
-  zip: string
+  address1?: string | null
+  city?: string | null
+  state?: string | null
+  zip?: string | null
 }) {
-  return `${listing.address1}, ${listing.city}, ${listing.state} ${listing.zip}`
+  return formatListingLocation(listing) ?? ''
 }
 
 export const US_STATES = [
